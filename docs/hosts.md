@@ -167,6 +167,10 @@ ships.
     stayed paired, Windows showed a connected controller that got no input until this, and then
     an A press got through. The 1 s delay held up with Windows: reconnects after its radio came
     back, after Back and reopening, and a fresh pairing all ended with input reaching XInput.
+  - **Stop kept the services** (Gametap has no Stop any more, see below). It dropped the
+    link and stopped advertising, and the link went down 1.1 s after **Disconnect**. Closing Gametap's GATT server
+    removes the services, Windows then deletes the gamepad device, and with it gone Windows does not reconnect, even while it sees
+    the phone advertising.
 - **A congested link could leave the gamepad silent for good.** Gametap sends one report, then
   waits for Android to confirm it before the next. Android's GATT service holds those
   confirmations back while a server is congested and releases them when congestion clears. Three
@@ -185,10 +189,6 @@ ships.
   and Bluetooth, and an app cannot change how it is shared, so Gametap says so instead: after a
   link drops while the phone is on 2.4 GHz Wi-Fi, a banner suggests a 5 GHz network or Wi-Fi off,
   until dismissed or until the phone is off 2.4 GHz at the next connection.
-  - **Stop kept the services** (Gametap has no Stop any more, see the next points). It dropped the
-    link and stopped advertising, and the link went down 1.1 s after **Disconnect**. Closing Gametap's GATT server removes the services, Windows then
-    deletes the gamepad device, and with it gone Windows does not reconnect, even while it sees
-    the phone advertising.
 - **Windows does not reconnect after Gametap's process ends while connected, or after the
   phone's Bluetooth restarts.** Both close the GATT server under a connected host, so Windows
   deletes the gamepad device as above. In 45 to 90 s afterwards, no connection attempt reached

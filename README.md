@@ -13,18 +13,19 @@ Steam pick it up like a real controller. An iPhone cannot take that identity and
 gamepad instead, see [Xbox identity](docs/hosts.md#xbox-identity).
 
 Built with **Kotlin Multiplatform** and **Compose Multiplatform**. The HID descriptor, report
-encoding, input handling and UI are shared between Android and iOS. Platform code only moves
-bytes over the radio.
+encoding, input handling and UI are shared between Android and iOS. Platform code covers the
+Bluetooth transport, motion sensors and system services.
 
 <!-- Add a screenshot or GIF of the gamepad in landscape here, e.g. docs/images/gamepad.png -->
 
 ## Features
 
-- **Plug and play on Windows, Linux and macOS.** The phone pairs as a standard Bluetooth
-  gamepad, and an Android phone gets Windows' native XInput driver.
+- **No driver or companion app on the host.** The phone pairs as a standard Bluetooth gamepad.
+  Tested on Windows and Linux, where an Android phone gets Windows' native XInput driver; an
+  iPhone also pairs with macOS.
 - **Customizable layouts.** A layout editor for moving, resizing and adding controls, with
   per-stick deadzone, response curve and floating sticks.
-- **Multi-touch.** Up to five fingers at once, each holding its own control.
+- **Multi-touch.** Every finger holds its own control; tested with five at once.
 - **Gyro aiming and steering.** Tilt the phone to drive the sticks or triggers, with hold,
   toggle and always-on modes.
 - **Volume keys as buttons** on Android.
@@ -37,15 +38,17 @@ Bluetooth stacks that were never meant to act as a gamepad. Some of the problems
 
 - **Moving from Classic Bluetooth to BLE after measuring latency.** The first version used
   Classic Bluetooth HID. Measurements showed Samsung phones putting the link into *sniff mode*,
-  a power-saving state, which stalled presses for up to 700 ms, and apps cannot turn it off. I
-  moved the transport to BLE HID over GATT, which has no sniff mode. On the same phone the
-  worst-case spread went from 709 ms to 42 ms. → [Latency](docs/latency.md)
+  a power-saving state that stalled presses and occasionally lost them, and apps cannot turn it
+  off. I moved the transport to BLE HID over GATT, which has no sniff mode. On a Galaxy A54 the
+  spread between the fastest and slowest press went from 391 to 709 ms (Classic, phone connected
+  to the PC) to 12 to 42 ms (BLE, phone Wi-Fi off). → [Latency](docs/latency.md)
 - **Asking for a faster link through an API that doesn't allow it.** Android gives a GATT server
   no way to request a short connection interval. Gametap opens a second GATT *client* back to
   the host on the same link and requests high priority from that side (11.25 to 15 ms).
 - **Getting XInput without a driver.** Windows binds XInput only to a fixed list of Microsoft
-  device IDs. On Android, Gametap reproduces the Xbox Wireless Controller's HID report descriptor and report
-  layout byte for byte, and unit tests pin both against SDL's parser offsets.
+  device IDs. On Android, Gametap presents those IDs and reproduces the Xbox Wireless
+  Controller's HID report descriptor and report layout byte for byte, at the offsets SDL's parser
+  reads, and unit tests pin both.
   → [Report format](docs/protocol.md)
 - **A HID device on iOS, which has no API for one.** iOS has no public HID peripheral role, so
   `IosHogpTransport` builds the HID GATT service by hand with CoreBluetooth. A Linux host
@@ -53,10 +56,11 @@ Bluetooth stacks that were never meant to act as a gamepad. Some of the problems
   PnP ID, so hosts never see an iPhone as an Xbox controller. The iPhone's reports repeat both
   triggers on standard axes, which Windows' generic gamepad driver keeps.
 - **Paced reports.** Reports are capped at one per 8 ms, with a 16 ms keep-alive repeat while
-  the gamepad is on screen and 500 ms in the background. A newer report replaces one still
-  waiting to go out.
-- **Diagnosing Wi-Fi coexistence.** Phones share one radio between Wi-Fi and Bluetooth.
-  Gametap detects when 2.4 GHz Wi-Fi is degrading the link and tells the user.
+  the gamepad is on screen and 500 ms away from it. A newer report replaces one still waiting to
+  go out.
+- **Diagnosing Wi-Fi coexistence.** Phones share one radio between Wi-Fi and Bluetooth, and on
+  a Redmi Pad SE 2.4 GHz Wi-Fi made a Windows link drop 4 to 9 times in 10 minutes. When a link
+  drops while an Android phone is on 2.4 GHz Wi-Fi, Gametap suggests a 5 GHz network or Wi-Fi off.
 
 ## Architecture
 
@@ -64,11 +68,11 @@ Bluetooth stacks that were never meant to act as a gamepad. Some of the problems
 flowchart LR
     subgraph common["commonMain (shared Kotlin)"]
         UI["Compose UI<br/>gamepad + layout editor"] --> Tracker["GamepadTouchTracker<br/>multi-touch"]
+        Keys["VolumeKeyPresses"] --> Tracker
         Gyro["GyroController"] --> State
-        Keys["VolumeKeyPresses"] --> State
         Tracker --> State["InputStateHolder<br/>GamepadState"]
-        State --> Encoder["HidReportEncoder<br/>Xbox report layout"]
-        Encoder --> Sender["ReportSender<br/>8 ms cap, keep-alive"]
+        State --> Sender["ReportSender<br/>8 ms cap, keep-alive"]
+        Sender -- "encode" --> Encoder["HidReportEncoder<br/>Xbox report layout"]
         Sender --> Transport{{"HidTransport<br/>interface"}}
     end
     Transport --> Android["AndroidHogpTransport<br/>BluetoothGattServer"]
@@ -101,8 +105,8 @@ serialization and validation, and the connection logic. CI runs them, ktlint and
 on every push and pull request.
 
 The app has also been tested by hand on real hardware: a Redmi Pad SE, a Galaxy A54 and an
-iPhone 13 mini, against Windows 11, Linux (BlueZ) and macOS hosts, through XInput, DirectInput,
-Steam and `evtest`. Latency was measured end to end with injected touches and evdev timestamps.
+iPhone 13 mini, against Windows 11 and Linux (BlueZ) hosts through XInput, DirectInput, Steam
+and `evtest`, and pairing with macOS. Latency was measured end to end with injected touches and evdev timestamps.
 → [Device test status](docs/status.md)
 
 ## Build
