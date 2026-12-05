@@ -118,7 +118,12 @@ object HogpProfile {
             DEVICE_INFO_SERVICE,
             listOf(
                 HogpCharacteristic(PNP_ID, HogpAccess.Open, readable = true, value = pnpId),
-                HogpCharacteristic(MANUFACTURER_NAME, HogpAccess.Open, readable = true, value = NAME.encodeToByteArray()),
+                HogpCharacteristic(
+                    MANUFACTURER_NAME,
+                    HogpAccess.Open,
+                    readable = true,
+                    value = NAME.encodeToByteArray(),
+                ),
             ),
         ),
         HogpService(

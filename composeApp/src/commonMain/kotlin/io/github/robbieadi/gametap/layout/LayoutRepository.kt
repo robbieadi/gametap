@@ -28,7 +28,11 @@ class LayoutRepository(
 ) {
     val layouts: StateFlow<Layouts> = store.data
         .map { it.toLayouts() }
-        .stateIn(scope, SharingStarted.Eagerly, LayoutStore(activeProfileId = DefaultLayout.PROFILE_ID, profiles = emptyList()).toLayouts())
+        .stateIn(
+            scope,
+            SharingStarted.Eagerly,
+            LayoutStore(activeProfileId = DefaultLayout.PROFILE_ID, profiles = emptyList()).toLayouts(),
+        )
 
     /** Ignored if no profile has [id]. */
     suspend fun select(id: String) {
@@ -98,7 +102,13 @@ class LayoutRepository(
         store.updateData { stored ->
             stored.copy(
                 profiles = stored.profiles.filterNot { it.id == id },
-                activeProfileId = if (stored.activeProfileId == id) DefaultLayout.PROFILE_ID else stored.activeProfileId,
+                activeProfileId = if (stored.activeProfileId ==
+                    id
+                ) {
+                    DefaultLayout.PROFILE_ID
+                } else {
+                    stored.activeProfileId
+                },
             )
         }
     }

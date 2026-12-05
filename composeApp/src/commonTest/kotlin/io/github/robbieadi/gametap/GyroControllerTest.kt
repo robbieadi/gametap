@@ -26,7 +26,8 @@ import kotlin.test.assertEquals
 class GyroControllerTest {
     private var output = GyroOutput.Zero
     private val gyro = GyroController { output = it }
-    private val setup = GyroSetup(listOf(GyroBinding.TriggerBinding(Side.RIGHT, GyroAxis.HORIZONTAL, range = 10f)), deadzone = 0f)
+    private val setup =
+        GyroSetup(listOf(GyroBinding.TriggerBinding(Side.RIGHT, GyroAxis.HORIZONTAL, range = 10f)), deadzone = 0f)
 
     private fun button(action: GyroButton): GamepadControl =
         ButtonControl(action.name, Position(Anchor.LEFT, 0f, 0f), Shape.Circle(0.1f), ButtonAction.Gyro(action), "")

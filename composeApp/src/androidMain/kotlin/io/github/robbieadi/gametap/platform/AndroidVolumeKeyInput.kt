@@ -27,7 +27,10 @@ class AndroidVolumeKeyInput : VolumeKeyInput {
             // How long the system held the event back, to check the delay players feel:
             // adb logcat -s GametapKeys
             val heldMs = SystemClock.uptimeMillis() - event.eventTime
-            Log.d(TAG, "$key ${if (event.action == KeyEvent.ACTION_DOWN) "down" else "up"} reached the app after $heldMs ms")
+            Log.d(
+                TAG,
+                "$key ${if (event.action == KeyEvent.ACTION_DOWN) "down" else "up"} reached the app after $heldMs ms",
+            )
         }
         return when (event.action) {
             KeyEvent.ACTION_DOWN -> handler(key, true)

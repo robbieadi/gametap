@@ -35,51 +35,50 @@ sealed interface LayoutIssue {
  * the other profiles. The minimum control size is not checked here: it is a physical size, so
  * the editor enforces it while resizing.
  */
-fun LayoutProfile.validate(screen: ScreenSize, otherNames: Set<String> = emptySet()): List<LayoutIssue> =
-    buildList {
-        if (name.isBlank()) add(LayoutIssue.BlankName)
-        if (name.trim() in otherNames.map { it.trim() }) add(LayoutIssue.DuplicateName)
+fun LayoutProfile.validate(screen: ScreenSize, otherNames: Set<String> = emptySet()): List<LayoutIssue> = buildList {
+    if (name.isBlank()) add(LayoutIssue.BlankName)
+    if (name.trim() in otherNames.map { it.trim() }) add(LayoutIssue.DuplicateName)
 
-        controls.groupBy { it.id }
+    controls.groupBy { it.id }
+        .filterValues { it.size > 1 }
+        .keys.forEach { add(LayoutIssue.DuplicateId(it)) }
+
+    controls.filterIsInstance<GamepadControl.StickControl>()
+        .groupBy { it.side }
+        .filterValues { it.size > 1 }
+        .forEach { (side, sticks) -> add(LayoutIssue.DuplicateStick(side, sticks.map { it.id })) }
+
+    // Without a gyro button or key the settings are unused and cannot be reached in the editor.
+    if (gyroMode != null) {
+        gyro.bindings.groupBy { it.target }
             .filterValues { it.size > 1 }
-            .keys.forEach { add(LayoutIssue.DuplicateId(it)) }
+            .keys.forEach { add(LayoutIssue.DuplicateGyroTarget(it)) }
+        gyro.bindings.filterNot { it.isValid() }
+            .mapTo(LinkedHashSet()) { it.target }
+            .forEach { add(LayoutIssue.InvalidGyroBinding(it)) }
+        if (gyro.deadzone !in 0f..GyroSetup.MAX_DEADZONE) add(LayoutIssue.InvalidGyroDeadzone)
+    }
+    controls.filterIsInstance<GamepadControl.StickControl>()
+        .filterNot { it.tuningIsValid }
+        .forEach { add(LayoutIssue.InvalidStickTuning(it.id)) }
+    if (buttonActions.filterTo(HashSet()) { it in GYRO_MODES }.size > 1) {
+        val ids = controls.filter { (it as? GamepadControl.ButtonControl)?.action in GYRO_MODES }.map { it.id }
+        val keys = VolumeKey.entries.filter { volumeKeys[it] in GYRO_MODES }
+        add(LayoutIssue.ConflictingGyroButtons(ids, keys))
+    }
 
-        controls.filterIsInstance<GamepadControl.StickControl>()
-            .groupBy { it.side }
-            .filterValues { it.size > 1 }
-            .forEach { (side, sticks) -> add(LayoutIssue.DuplicateStick(side, sticks.map { it.id })) }
-
-        // Without a gyro button or key the settings are unused and cannot be reached in the editor.
-        if (gyroMode != null) {
-            gyro.bindings.groupBy { it.target }
-                .filterValues { it.size > 1 }
-                .keys.forEach { add(LayoutIssue.DuplicateGyroTarget(it)) }
-            gyro.bindings.filterNot { it.isValid() }
-                .mapTo(LinkedHashSet()) { it.target }
-                .forEach { add(LayoutIssue.InvalidGyroBinding(it)) }
-            if (gyro.deadzone !in 0f..GyroSetup.MAX_DEADZONE) add(LayoutIssue.InvalidGyroDeadzone)
-        }
-        controls.filterIsInstance<GamepadControl.StickControl>()
-            .filterNot { it.tuningIsValid }
-            .forEach { add(LayoutIssue.InvalidStickTuning(it.id)) }
-        if (buttonActions.filterTo(HashSet()) { it in GYRO_MODES }.size > 1) {
-            val ids = controls.filter { (it as? GamepadControl.ButtonControl)?.action in GYRO_MODES }.map { it.id }
-            val keys = VolumeKey.entries.filter { volumeKeys[it] in GYRO_MODES }
-            add(LayoutIssue.ConflictingGyroButtons(ids, keys))
-        }
-
-        val areas = controls.map { it.id to it.area(screen) }
-        for ((id, area) in areas) {
-            if (!area.isInside(screen)) add(LayoutIssue.OffScreen(id))
-        }
-        for (i in areas.indices) {
-            for (j in i + 1 until areas.size) {
-                if (areas[i].second.overlaps(areas[j].second)) {
-                    add(LayoutIssue.Overlap(areas[i].first, areas[j].first))
-                }
+    val areas = controls.map { it.id to it.area(screen) }
+    for ((id, area) in areas) {
+        if (!area.isInside(screen)) add(LayoutIssue.OffScreen(id))
+    }
+    for (i in areas.indices) {
+        for (j in i + 1 until areas.size) {
+            if (areas[i].second.overlaps(areas[j].second)) {
+                add(LayoutIssue.Overlap(areas[i].first, areas[j].first))
             }
         }
     }
+}
 
 /** One button action per gyro mode. A layout may use only one of them. */
 val GYRO_MODES: Set<ButtonAction> = GyroButton.entries.mapTo(LinkedHashSet()) { ButtonAction.Gyro(it) }
@@ -105,7 +104,8 @@ fun LayoutProfile.screenIssues(screen: ScreenSize): List<LayoutIssue> =
 
 /** Issues the gyro panel fixes, rather than a control or the name. */
 val LayoutIssue.isGyro: Boolean
-    get() = this is LayoutIssue.DuplicateGyroTarget || this is LayoutIssue.InvalidGyroBinding || this == LayoutIssue.InvalidGyroDeadzone
+    get() = this is LayoutIssue.DuplicateGyroTarget || this is LayoutIssue.InvalidGyroBinding ||
+        this == LayoutIssue.InvalidGyroDeadzone
 
 /** Issues the volume keys panel fixes. */
 val LayoutIssue.isVolumeKeys: Boolean

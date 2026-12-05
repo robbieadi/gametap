@@ -9,7 +9,6 @@ import io.github.robbieadi.gametap.layout.LayoutStoreQualifier
 import io.github.robbieadi.gametap.layout.layoutDataStore
 import io.github.robbieadi.gametap.platform.BluetoothAccess
 import io.github.robbieadi.gametap.platform.GamepadKeepAlive
-import io.github.robbieadi.gametap.platform.NoKeepAlive
 import io.github.robbieadi.gametap.platform.Haptics
 import io.github.robbieadi.gametap.platform.HidTransport
 import io.github.robbieadi.gametap.platform.IosBluetoothAccess
@@ -18,6 +17,7 @@ import io.github.robbieadi.gametap.platform.IosHogpTransport
 import io.github.robbieadi.gametap.platform.IosMotionSensor
 import io.github.robbieadi.gametap.platform.IosScreenControl
 import io.github.robbieadi.gametap.platform.MotionSensor
+import io.github.robbieadi.gametap.platform.NoKeepAlive
 import io.github.robbieadi.gametap.platform.NoVolumeKeyInput
 import io.github.robbieadi.gametap.platform.ScreenControl
 import io.github.robbieadi.gametap.platform.VolumeKeyInput
@@ -31,19 +31,18 @@ import platform.Foundation.NSDocumentDirectory
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSUserDomainMask
 
-actual fun platformModule(): Module =
-    module {
-        single<HidTransport> { IosHogpTransport() }
-        single<BluetoothAccess> { IosBluetoothAccess() }
-        single<Haptics> { IosHaptics() }
-        single<ScreenControl> { IosScreenControl() }
-        single<MotionSensor> { IosMotionSensor() }
-        single<VolumeKeyInput> { NoVolumeKeyInput }
-        single<GamepadKeepAlive> { NoKeepAlive }
-        single<DataStore<LayoutStore>>(LayoutStoreQualifier) {
-            layoutDataStore(FileSystem.SYSTEM) { documentsFile(LAYOUT_FILE_NAME) }
-        }
+actual fun platformModule(): Module = module {
+    single<HidTransport> { IosHogpTransport() }
+    single<BluetoothAccess> { IosBluetoothAccess() }
+    single<Haptics> { IosHaptics() }
+    single<ScreenControl> { IosScreenControl() }
+    single<MotionSensor> { IosMotionSensor() }
+    single<VolumeKeyInput> { NoVolumeKeyInput }
+    single<GamepadKeepAlive> { NoKeepAlive }
+    single<DataStore<LayoutStore>>(LayoutStoreQualifier) {
+        layoutDataStore(FileSystem.SYSTEM) { documentsFile(LAYOUT_FILE_NAME) }
     }
+}
 
 private fun documentsFile(name: String): Path {
     val documents =

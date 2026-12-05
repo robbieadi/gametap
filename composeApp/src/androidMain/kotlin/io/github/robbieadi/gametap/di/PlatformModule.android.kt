@@ -9,13 +9,13 @@ import io.github.robbieadi.gametap.layout.layoutDataStore
 import io.github.robbieadi.gametap.platform.ActivityProvider
 import io.github.robbieadi.gametap.platform.AndroidBluetoothAccess
 import io.github.robbieadi.gametap.platform.AndroidHaptics
-import io.github.robbieadi.gametap.platform.AndroidKeepAlive
-import io.github.robbieadi.gametap.platform.GamepadKeepAlive
 import io.github.robbieadi.gametap.platform.AndroidHogpTransport
+import io.github.robbieadi.gametap.platform.AndroidKeepAlive
 import io.github.robbieadi.gametap.platform.AndroidMotionSensor
 import io.github.robbieadi.gametap.platform.AndroidScreenControl
 import io.github.robbieadi.gametap.platform.AndroidVolumeKeyInput
 import io.github.robbieadi.gametap.platform.BluetoothAccess
+import io.github.robbieadi.gametap.platform.GamepadKeepAlive
 import io.github.robbieadi.gametap.platform.Haptics
 import io.github.robbieadi.gametap.platform.HidTransport
 import io.github.robbieadi.gametap.platform.MotionSensor

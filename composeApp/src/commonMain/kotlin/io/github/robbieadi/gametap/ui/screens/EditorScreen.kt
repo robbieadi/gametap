@@ -57,7 +57,6 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
-import io.github.robbieadi.gametap.domain.Button as PadButton
 import io.github.robbieadi.gametap.input.TouchView
 import io.github.robbieadi.gametap.layout.Anchor
 import io.github.robbieadi.gametap.layout.Area
@@ -97,6 +96,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.roundToInt
+import io.github.robbieadi.gametap.domain.Button as PadButton
 
 /** Height of the band the toolbar occupies, used to move it out of the selected control's way. */
 private val TOOLBAR_BAND = 72.dp
@@ -119,7 +119,8 @@ fun EditorScreen(viewModel: EditorViewModel, onClose: () -> Unit) {
         val screen = with(density) { ScreenSize(maxWidth.toPx(), maxHeight.toPx()) }
         val editor = remember(viewModel) {
             // About 7 mm minimum size, a little over one thumb-width of snapping, a fingertip-sized handle.
-            val metrics = with(density) { EditorMetrics(minHalfPx = 22.dp.toPx(), snapPx = 8.dp.toPx(), handlePx = 24.dp.toPx()) }
+            val metrics =
+                with(density) { EditorMetrics(minHalfPx = 22.dp.toPx(), snapPx = 8.dp.toPx(), handlePx = 24.dp.toPx()) }
             viewModel.editor(screen, metrics)
         }
         LaunchedEffect(screen) { editor.resize(screen) }
@@ -205,7 +206,13 @@ fun EditorScreen(viewModel: EditorViewModel, onClose: () -> Unit) {
                     val gyroButton = state.draft.controls.firstOrNull {
                         (it as? GamepadControl.ButtonControl)?.action is ButtonAction.Gyro
                     }
-                    if (gyroButton != null) editor.select(gyroButton.id) else if (viewModel.volumeKeysAvailable) toggle(Panel.VOLUME_KEYS)
+                    if (gyroButton !=
+                        null
+                    ) {
+                        editor.select(gyroButton.id)
+                    } else if (viewModel.volumeKeysAvailable) {
+                        toggle(Panel.VOLUME_KEYS)
+                    }
                 },
                 // Hidden where the keys cannot be captured. Layouts stay on the device they were
                 // made on, so none there can have keys bound.
@@ -272,7 +279,15 @@ fun EditorScreen(viewModel: EditorViewModel, onClose: () -> Unit) {
                     onValueChange = { name = it },
                     singleLine = true,
                     isError = viewModel.isNameTaken(name),
-                    supportingText = if (viewModel.isNameTaken(name)) ({ Text("Another layout has this name") }) else null,
+                    supportingText = if (viewModel.isNameTaken(name)) {
+                        (
+                            {
+                                Text("Another layout has this name")
+                            }
+                            )
+                    } else {
+                        null
+                    },
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -304,8 +319,20 @@ private fun SelectionOverlay(state: EditorState, editor: LayoutEditor) {
         val dash = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 6.dp.toPx()))
         state.guides.forEach { guide ->
             when (guide) {
-                is Guide.Vertical -> drawLine(GamepadColors.Accent, Offset(guide.x, 0f), Offset(guide.x, size.height), 1.5.dp.toPx(), pathEffect = dash)
-                is Guide.Horizontal -> drawLine(GamepadColors.Accent, Offset(0f, guide.y), Offset(size.width, guide.y), 1.5.dp.toPx(), pathEffect = dash)
+                is Guide.Vertical -> drawLine(
+                    GamepadColors.Accent,
+                    Offset(guide.x, 0f),
+                    Offset(guide.x, size.height),
+                    1.5.dp.toPx(),
+                    pathEffect = dash,
+                )
+                is Guide.Horizontal -> drawLine(
+                    GamepadColors.Accent,
+                    Offset(0f, guide.y),
+                    Offset(size.width, guide.y),
+                    1.5.dp.toPx(),
+                    pathEffect = dash,
+                )
             }
         }
         val selected = state.selected ?: return@Canvas
@@ -446,7 +473,12 @@ private fun ControlPanel(
         }
         if (control is GamepadControl.ButtonControl) {
             Field("Shape") {
-                Segmented(listOf("Circle", "Rectangle"), if (control.shape is Shape.Circle) 0 else 1) { editor.setShape(round = it == 0) }
+                Segmented(listOf("Circle", "Rectangle"), if (control.shape is Shape.Circle) 0 else 1) {
+                    editor.setShape(
+                        round =
+                        it == 0,
+                    )
+                }
             }
         }
         when (control) {
@@ -465,7 +497,9 @@ private fun ControlPanel(
             else -> Unit
         }
         Field("Anchored to") {
-            Segmented(listOf("Left", "Center", "Right"), control.position.anchor.ordinal) { editor.setAnchor(Anchor.entries[it]) }
+            Segmented(listOf("Left", "Center", "Right"), control.position.anchor.ordinal) {
+                editor.setAnchor(Anchor.entries[it])
+            }
         }
         Field("Nudge") {
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -496,7 +530,12 @@ private fun Field(label: String, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun Segmented(options: List<String>, selected: Int, enabled: (Int) -> Boolean = { true }, onSelect: (Int) -> Unit) {
+private fun Segmented(
+    options: List<String>,
+    selected: Int,
+    enabled: (Int) -> Boolean = { true },
+    onSelect: (Int) -> Unit,
+) {
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
         options.forEachIndexed { index, option ->
             SegmentedButton(
@@ -631,7 +670,8 @@ private fun GyroSettings(setup: GyroSetup, mode: GyroButton, device: GyroDevice,
         Text(
             when (mode) {
                 GyroButton.RECENTER -> "Gyro is always on. A press makes the current angle neutral."
-                GyroButton.TOGGLE -> "Gyro starts off. A press turns it on, making that angle neutral, and the next turns it off."
+                GyroButton.TOGGLE ->
+                    "Gyro starts off. A press turns it on, making that angle neutral, and the next turns it off."
                 GyroButton.HOLD -> "Gyro works while this is held, and each press makes the current angle neutral."
             } + " A layout uses one gyro mode, and all its gyro buttons and keys share these settings.",
             style = MaterialTheme.typography.bodySmall,
@@ -668,7 +708,12 @@ private fun GyroSettings(setup: GyroSetup, mode: GyroButton, device: GyroDevice,
             }
         }
         Field("Deadzone") {
-            Stepper(setup.deadzone, step = 0.5f, bounds = 0f..GyroSetup.MAX_DEADZONE, onChange = editor::setGyroDeadzone)
+            Stepper(
+                setup.deadzone,
+                step = 0.5f,
+                bounds = 0f..GyroSetup.MAX_DEADZONE,
+                onChange = editor::setGyroDeadzone,
+            )
         }
         GyroTarget.entries.forEach { target -> GyroTargetEditor(target, setup.binding(target), editor) }
     }
@@ -724,12 +769,29 @@ private fun GyroTargetEditor(target: GyroTarget, binding: GyroBinding?, editor: 
                 Segmented(listOf("Off", "↔", "↕"), trigger?.axis?.let { it.ordinal + 1 } ?: 0) { index ->
                     editor.setGyroBinding(
                         target,
-                        if (index == 0) null else GyroBinding.TriggerBinding(side, GyroAxis.entries[index - 1], trigger?.invert ?: false, range),
+                        if (index ==
+                            0
+                        ) {
+                            null
+                        } else {
+                            GyroBinding.TriggerBinding(
+                                side,
+                                GyroAxis.entries[index - 1],
+                                trigger?.invert ?: false,
+                                range,
+                            )
+                        },
                     )
                 }
             }
             if (trigger != null) {
-                val directions = if (trigger.axis == GyroAxis.HORIZONTAL) listOf("Right", "Left") else listOf("Up", "Down")
+                val directions = if (trigger.axis ==
+                    GyroAxis.HORIZONTAL
+                ) {
+                    listOf("Right", "Left")
+                } else {
+                    listOf("Up", "Down")
+                }
                 Field("Pulls when tilted") {
                     Segmented(directions, if (trigger.invert) 1 else 0) {
                         editor.setGyroBinding(target, trigger.copy(invert = it == 1))
@@ -744,7 +806,9 @@ private fun GyroTargetEditor(target: GyroTarget, binding: GyroBinding?, editor: 
 @Composable
 private fun RangeStepper(target: GyroTarget, range: Float, editor: LayoutEditor) {
     Field("Full at") {
-        Stepper(range, step = 5f, bounds = GyroBinding.MIN_RANGE..GyroBinding.MAX_RANGE) { editor.setGyroRange(target, it) }
+        Stepper(range, step = 5f, bounds = GyroBinding.MIN_RANGE..GyroBinding.MAX_RANGE) {
+            editor.setGyroRange(target, it)
+        }
     }
 }
 
@@ -764,11 +828,15 @@ private fun Stepper(
     val down = (ceil(value / step - 0.001f) - 1) * step
     val up = (floor(value / step + 0.001f) + 1) * step
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(onClick = { onChange(down.coerceIn(bounds)) }, enabled = value > bounds.start, modifier = Modifier.weight(1f)) {
+        OutlinedButton(onClick = {
+            onChange(down.coerceIn(bounds))
+        }, enabled = value > bounds.start, modifier = Modifier.weight(1f)) {
             Text("−")
         }
         Text(format(value), color = GamepadColors.Label, textAlign = TextAlign.Center, modifier = Modifier.width(64.dp))
-        OutlinedButton(onClick = { onChange(up.coerceIn(bounds)) }, enabled = value < bounds.endInclusive, modifier = Modifier.weight(1f)) {
+        OutlinedButton(onClick = {
+            onChange(up.coerceIn(bounds))
+        }, enabled = value < bounds.endInclusive, modifier = Modifier.weight(1f)) {
             Text("+")
         }
     }
@@ -785,7 +853,13 @@ private fun curve(value: Float): String =
 @Composable
 private fun StickTuning(stick: GamepadControl.StickControl, editor: LayoutEditor) {
     Field("Deadzone") {
-        Stepper(stick.deadzone, step = 0.02f, bounds = 0f..GamepadControl.StickControl.MAX_DEADZONE, format = ::percent, onChange = editor::setStickDeadzone)
+        Stepper(
+            stick.deadzone,
+            step = 0.02f,
+            bounds = 0f..GamepadControl.StickControl.MAX_DEADZONE,
+            format = ::percent,
+            onChange = editor::setStickDeadzone,
+        )
     }
     Field("Sensitivity curve") {
         Stepper(

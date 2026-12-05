@@ -69,7 +69,13 @@ fun GamepadCanvas(
                 is GamepadControl.StickControl ->
                     drawStick(area as Area.Circle, control.radius * size.height, current.sticks[control.id])
                 is GamepadControl.ThrottleControl ->
-                    drawThrottle(area as Area.Rect, current.throttles[control.id] ?: 0f, control.label, measurer, labelStyle)
+                    drawThrottle(
+                        area as Area.Rect,
+                        current.throttles[control.id] ?: 0f,
+                        control.label,
+                        measurer,
+                        labelStyle,
+                    )
                 is GamepadControl.DpadControl ->
                     drawDpad(area as Area.Circle, current.dpads[control.id] ?: Dpad())
             }
@@ -78,8 +84,18 @@ fun GamepadCanvas(
             val stroke = Stroke(2.5.dp.toPx())
             layout.controls.filter { it.id in flagged }.forEach { control ->
                 when (val area = control.area(screen)) {
-                    is Area.Circle -> drawCircle(GamepadColors.Warning, area.r, Offset(area.cx, area.cy), style = stroke)
-                    is Area.Rect -> drawRect(GamepadColors.Warning, Offset(area.left, area.top), area.toRect().size, style = stroke)
+                    is Area.Circle -> drawCircle(
+                        GamepadColors.Warning,
+                        area.r,
+                        Offset(area.cx, area.cy),
+                        style = stroke,
+                    )
+                    is Area.Rect -> drawRect(
+                        GamepadColors.Warning,
+                        Offset(area.left, area.top),
+                        area.toRect().size,
+                        style = stroke,
+                    )
                 }
             }
         }
@@ -127,10 +143,21 @@ private fun DrawScope.drawRing(area: Area) {
     val width = 3.dp.toPx()
     val stroke = Stroke(width)
     when (area) {
-        is Area.Circle -> drawCircle(GamepadColors.Accent, area.r - width / 2f, Offset(area.cx, area.cy), style = stroke)
+        is Area.Circle -> drawCircle(
+            GamepadColors.Accent,
+            area.r - width / 2f,
+            Offset(area.cx, area.cy),
+            style = stroke,
+        )
         is Area.Rect -> {
             val rect = area.toRect().deflate(width / 2f)
-            drawRoundRect(GamepadColors.Accent, rect.topLeft, rect.size, CornerRadius(minOf(rect.width, rect.height) / 3f), style = stroke)
+            drawRoundRect(
+                GamepadColors.Accent,
+                rect.topLeft,
+                rect.size,
+                CornerRadius(minOf(rect.width, rect.height) / 3f),
+                style = stroke,
+            )
         }
     }
 }

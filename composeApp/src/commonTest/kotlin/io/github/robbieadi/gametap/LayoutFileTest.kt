@@ -1,22 +1,22 @@
 package io.github.robbieadi.gametap
 
-import io.github.robbieadi.gametap.layout.GamepadControl.StickControl
 import androidx.datastore.core.CorruptionException
 import io.github.robbieadi.gametap.domain.Button
 import io.github.robbieadi.gametap.layout.Anchor
 import io.github.robbieadi.gametap.layout.ButtonAction
 import io.github.robbieadi.gametap.layout.DefaultLayout
+import io.github.robbieadi.gametap.layout.GamepadControl.StickControl
 import io.github.robbieadi.gametap.layout.GyroAxis
 import io.github.robbieadi.gametap.layout.GyroBinding
 import io.github.robbieadi.gametap.layout.GyroButton
 import io.github.robbieadi.gametap.layout.GyroHorizontal
 import io.github.robbieadi.gametap.layout.GyroSetup
 import io.github.robbieadi.gametap.layout.LayoutProfile
-import io.github.robbieadi.gametap.layout.Side
 import io.github.robbieadi.gametap.layout.LayoutStore
 import io.github.robbieadi.gametap.layout.LayoutStoreSerializer
 import io.github.robbieadi.gametap.layout.Position
 import io.github.robbieadi.gametap.layout.Shape
+import io.github.robbieadi.gametap.layout.Side
 import io.github.robbieadi.gametap.layout.VolumeKeys
 import kotlinx.coroutines.test.runTest
 import okio.Buffer
@@ -69,7 +69,13 @@ class LayoutFileTest {
     fun gyroSetupReadsBack() = runTest {
         val gyro = GyroSetup(
             bindings = listOf(
-                GyroBinding.StickBinding(Side.RIGHT, horizontal = true, vertical = false, range = 40f, invertVertical = true),
+                GyroBinding.StickBinding(
+                    Side.RIGHT,
+                    horizontal = true,
+                    vertical = false,
+                    range = 40f,
+                    invertVertical = true,
+                ),
                 GyroBinding.TriggerBinding(Side.LEFT, GyroAxis.VERTICAL, invert = true, range = 20f),
             ),
             horizontal = GyroHorizontal.YAW,
@@ -123,10 +129,20 @@ class LayoutFileTest {
     @Test
     fun stickTuningAndHapticsReadBack() = runTest {
         val stick = StickControl(
-            "ls", Position(Anchor.LEFT, 0.4f, 0.5f), Side.LEFT, 0.15f, 0.2f,
-            deadzone = 0.2f, curveExponent = 2.5f, floating = true,
+            "ls",
+            Position(Anchor.LEFT, 0.4f, 0.5f),
+            Side.LEFT,
+            0.15f,
+            0.2f,
+            deadzone = 0.2f,
+            curveExponent = 2.5f,
+            floating = true,
         )
-        val store = LayoutStore(activeProfileId = racing.id, profiles = listOf(racing.copy(controls = listOf(stick), haptics = false)))
+        val store =
+            LayoutStore(
+                activeProfileId = racing.id,
+                profiles = listOf(racing.copy(controls = listOf(stick), haptics = false)),
+            )
         val buffer = Buffer()
         LayoutStoreSerializer.writeTo(store, buffer)
         assertEquals(store, LayoutStoreSerializer.readFrom(buffer))

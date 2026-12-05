@@ -79,7 +79,14 @@ class LayoutEditor(
         data object None : Gesture
 
         /** [below] is selected instead if the press turns out to be a tap. */
-        class Move(val id: String, val startX: Float, val startY: Float, val pressX: Float, val pressY: Float, val below: String?) : Gesture
+        class Move(
+            val id: String,
+            val startX: Float,
+            val startY: Float,
+            val pressX: Float,
+            val pressY: Float,
+            val below: String?,
+        ) : Gesture
 
         class Resize(val id: String) : Gesture
 
@@ -90,6 +97,7 @@ class LayoutEditor(
     private val redo = ArrayDeque<LayoutProfile>()
     private var gesture: Gesture = Gesture.None
     private var gesturePushed = false
+
     /** Consecutive edits with the same key (typing a label) share one undo step. */
     private var lastEditKey: String? = null
 
@@ -213,7 +221,16 @@ class LayoutEditor(
     fun setSide(side: Side) = editSelected { control ->
         when (control) {
             is StickControl -> control.copy(side = side)
-            is ThrottleControl -> control.copy(side = side, label = if (control.label == triggerLabel(control.side)) triggerLabel(side) else control.label)
+            is ThrottleControl -> control.copy(
+                side = side,
+                label = if (control.label ==
+                    triggerLabel(control.side)
+                ) {
+                    triggerLabel(side)
+                } else {
+                    control.label
+                },
+            )
             else -> control
         }
     }
@@ -231,7 +248,13 @@ class LayoutEditor(
 
     /** Consecutive steps share one undo step per stick. */
     fun setStickDeadzone(deadzone: Float) = editSelected(key = "deadzone:${mutableState.value.selectedId}") { control ->
-        if (control is StickControl) control.copy(deadzone = deadzone.coerceIn(0f, StickControl.MAX_DEADZONE)) else control
+        if (control is StickControl) {
+            control.copy(
+                deadzone = deadzone.coerceIn(0f, StickControl.MAX_DEADZONE),
+            )
+        } else {
+            control
+        }
     }
 
     /** Consecutive steps share one undo step per stick. */
@@ -293,15 +316,28 @@ class LayoutEditor(
     // ---------- Volume keys ----------
 
     /** Null leaves the key changing the volume. */
-    fun setVolumeKey(key: VolumeKey, action: ButtonAction?) = edit { it.copy(volumeKeys = it.volumeKeys.with(key, action)) }
+    fun setVolumeKey(key: VolumeKey, action: ButtonAction?) =
+        edit { it.copy(volumeKeys = it.volumeKeys.with(key, action)) }
 
     // ---------- Adding and removing ----------
 
     fun add(kind: NewControl) {
         val template = when (kind) {
-            is NewControl.Button -> ButtonControl(newId(), ORIGIN, Shape.Circle(0.08f), kind.action, defaultLabel(kind.action))
+            is NewControl.Button -> ButtonControl(
+                newId(),
+                ORIGIN,
+                Shape.Circle(0.08f),
+                kind.action,
+                defaultLabel(kind.action),
+            )
             is NewControl.Throttle -> ThrottleControl(newId(), ORIGIN, kind.side, 0.10f, 0.12f, triggerLabel(kind.side))
-            is NewControl.Stick -> StickControl(newId(), ORIGIN, kind.side, radius = 0.20f * STICK_BASE_RATIO, grabRadius = 0.20f)
+            is NewControl.Stick -> StickControl(
+                newId(),
+                ORIGIN,
+                kind.side,
+                radius = 0.20f * STICK_BASE_RATIO,
+                grabRadius = 0.20f,
+            )
             NewControl.Dpad -> DpadControl(newId(), ORIGIN, 0.17f)
             NewControl.Gyro -> {
                 val action = ButtonAction.Gyro(draft.gyroMode ?: GyroButton.HOLD)
@@ -380,7 +416,19 @@ class LayoutEditor(
 
     private fun editSelected(key: String? = null, transform: (GamepadControl) -> GamepadControl) {
         val id = mutableState.value.selectedId ?: return
-        edit(key) { profile -> profile.copy(controls = profile.controls.map { if (it.id == id) transform(it) else it }) }
+        edit(key) { profile ->
+            profile.copy(
+                controls = profile.controls.map {
+                    if (it.id ==
+                        id
+                    ) {
+                        transform(it)
+                    } else {
+                        it
+                    }
+                },
+            )
+        }
     }
 
     /** One undo step per drag, taken at its first movement so a plain tap leaves no step. */
@@ -436,11 +484,32 @@ class LayoutEditor(
         val cy = rawY.coerceIn(0f, screen.height)
         val (hw, hh) = extentsOf(control)
         val others = draft.controls.filter { it.id != control.id }
-        val xTargets = others.flatMap { o -> val (ox, _) = centerOf(o); val (ow, _) = extentsOf(o); listOf(ox - ow, ox, ox + ow) } + (screen.width / 2f)
-        val yTargets = others.flatMap { o -> val (_, oy) = centerOf(o); val (_, oh) = extentsOf(o); listOf(oy - oh, oy, oy + oh) } + (screen.height / 2f)
+        val xTargets =
+            others.flatMap { o ->
+                val (ox, _) = centerOf(o)
+                val (ow, _) = extentsOf(o)
+                listOf(ox - ow, ox, ox + ow)
+            } +
+                (screen.width / 2f)
+        val yTargets =
+            others.flatMap { o ->
+                val (_, oy) = centerOf(o)
+                val (_, oh) = extentsOf(o)
+                listOf(oy - oh, oy, oy + oh)
+            } +
+                (screen.height / 2f)
         val guides = ArrayList<Guide>()
-        val x = snapAxis(cx, hw, xTargets)?.let { (shift, line) -> guides += Guide.Vertical(line); cx + shift } ?: grid(cx)
-        val y = snapAxis(cy, hh, yTargets)?.let { (shift, line) -> guides += Guide.Horizontal(line); cy + shift } ?: grid(cy)
+        val x =
+            snapAxis(cx, hw, xTargets)?.let { (shift, line) ->
+                guides += Guide.Vertical(line)
+                cx + shift
+            } ?: grid(cx)
+        val y =
+            snapAxis(cy, hh, yTargets)?.let { (shift, line) ->
+                guides += Guide.Horizontal(line)
+                cy + shift
+            }
+                ?: grid(cy)
         return Triple(x, y, guides)
     }
 
@@ -450,7 +519,11 @@ class LayoutEditor(
         for (own in listOf(center - half, center, center + half)) {
             for (target in targets) {
                 val shift = target - own
-                if (abs(shift) <= metrics.snapPx && (best == null || abs(shift) < abs(best.first))) best = shift to target
+                if (abs(shift) <= metrics.snapPx &&
+                    (best == null || abs(shift) < abs(best.first))
+                ) {
+                    best = shift to target
+                }
             }
         }
         return best
@@ -527,6 +600,7 @@ class LayoutEditor(
     companion object {
         /** A stick's drawn base as a share of its touch area, as in the default layout. */
         const val STICK_BASE_RATIO: Float = 0.85f
+
         /** Grid step for snapping and nudging, in screen heights. */
         const val GRID: Float = 0.01f
         private const val MAX_HALF = 0.5f

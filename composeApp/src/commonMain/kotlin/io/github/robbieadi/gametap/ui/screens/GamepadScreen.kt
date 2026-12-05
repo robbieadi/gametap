@@ -6,9 +6,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -37,12 +37,12 @@ import io.github.robbieadi.gametap.layout.screenIssues
 import io.github.robbieadi.gametap.platform.ForgottenHost
 import io.github.robbieadi.gametap.platform.TransportState
 import io.github.robbieadi.gametap.ui.components.ConnectionBanner
-import io.github.robbieadi.gametap.ui.components.WifiClashBanner
 import io.github.robbieadi.gametap.ui.components.FitBanner
 import io.github.robbieadi.gametap.ui.components.GamepadCanvas
 import io.github.robbieadi.gametap.ui.components.GamepadMenu
 import io.github.robbieadi.gametap.ui.components.OverlayDialog
 import io.github.robbieadi.gametap.ui.components.StatusPill
+import io.github.robbieadi.gametap.ui.components.WifiClashBanner
 import io.github.robbieadi.gametap.ui.theme.GamepadColors
 import io.github.robbieadi.gametap.viewmodel.GamepadViewModel
 import kotlinx.coroutines.flow.StateFlow

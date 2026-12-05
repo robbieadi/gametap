@@ -22,8 +22,8 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.os.Build
 import android.net.wifi.WifiManager
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.ParcelUuid
@@ -35,10 +35,10 @@ import io.github.robbieadi.gametap.hogp.HogpCharacteristic
 import io.github.robbieadi.gametap.hogp.HogpProfile
 import io.github.robbieadi.gametap.hogp.HogpRead
 import io.github.robbieadi.gametap.hogp.LatestReportQueue
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.UUID
@@ -117,7 +117,8 @@ class AndroidHogpTransport(context: Context) : HidTransport {
     // connected. A connected host still saved at startup means the process ended under it.
     private val hosts = appContext.getSharedPreferences("hogp_hosts", Context.MODE_PRIVATE)
 
-    private val mutableForgottenHost = MutableStateFlow(hosts.getString(KEY_CONNECTED, null)?.let { ForgottenHost(it, lostServices = true) })
+    private val mutableForgottenHost =
+        MutableStateFlow(hosts.getString(KEY_CONNECTED, null)?.let { ForgottenHost(it, lostServices = true) })
     override val forgottenHost: StateFlow<ForgottenHost?> = mutableForgottenHost.asStateFlow()
 
     private val mutableWifiClash = MutableStateFlow(false)
@@ -147,7 +148,8 @@ class AndroidHogpTransport(context: Context) : HidTransport {
             val address = hosts.getString(KEY_LAST_ADDRESS, null) ?: return@Runnable
             val bonded = manager?.adapter?.bondedDevices?.any { it.address == address } == true
             if (bonded && mutableForgottenHost.value == null) {
-                mutableForgottenHost.value = ForgottenHost(hosts.getString(KEY_LAST_NAME, null) ?: address, lostServices = false)
+                mutableForgottenHost.value =
+                    ForgottenHost(hosts.getString(KEY_LAST_NAME, null) ?: address, lostServices = false)
             }
         }
     }
@@ -200,8 +202,9 @@ class AndroidHogpTransport(context: Context) : HidTransport {
      * Drops the host and stops advertising, but keeps the server and its services: closing the
      * server removed the HID service while the host was still connected, and Windows then deleted
      * the gamepad device.
+     *
+     * Returns once the host's link is down, or after [EXIT_TIMEOUT_MS].
      */
-    /** Returns once the host's link is down, or after [EXIT_TIMEOUT_MS]. */
     override suspend fun stop() {
         // A second caller, such as Recents during a Stop, waits for the same link.
         val linkDown = synchronized(lock) {
@@ -276,9 +279,17 @@ class AndroidHogpTransport(context: Context) : HidTransport {
             if (host == null) {
                 if (foreground) startAdvertisingLocked() else stopAdvertisingLocked()
             } else {
-                val priority = if (foreground) BluetoothGatt.CONNECTION_PRIORITY_HIGH else BluetoothGatt.CONNECTION_PRIORITY_LOW_POWER
+                val priority =
+                    if (foreground) {
+                        BluetoothGatt.CONNECTION_PRIORITY_HIGH
+                    } else {
+                        BluetoothGatt.CONNECTION_PRIORITY_LOW_POWER
+                    }
                 val requested = priorityClient?.requestConnectionPriority(priority)
-                Log.d(TAG, "${if (foreground) "foreground" else "background"}, connection priority $priority requested: $requested")
+                Log.d(
+                    TAG,
+                    "${if (foreground) "foreground" else "background"}, connection priority $priority requested: $requested",
+                )
             }
         }
     }
@@ -365,7 +376,10 @@ class AndroidHogpTransport(context: Context) : HidTransport {
             if (stopped || device.bondState != BluetoothDevice.BOND_BONDED) return@Runnable
             val known = subscriptions.contains(device.address)
             val on = !known || subscriptions.getBoolean(device.address, false)
-            Log.d(TAG, "notifications ${if (known) "saved as" else "not saved, taken as"} ${if (on) "on" else "off"} for ${device.address}")
+            Log.d(
+                TAG,
+                "notifications ${if (known) "saved as" else "not saved, taken as"} ${if (on) "on" else "off"} for ${device.address}",
+            )
             if (on && !subscribed) onSubscribedLocked(device)
             openPriorityClientLocked(device)
         }
@@ -474,23 +488,47 @@ class AndroidHogpTransport(context: Context) : HidTransport {
         if (spec.readable) {
             properties = properties or BluetoothGattCharacteristic.PROPERTY_READ
             permissions = permissions or
-                if (encrypted) BluetoothGattCharacteristic.PERMISSION_READ_ENCRYPTED else BluetoothGattCharacteristic.PERMISSION_READ
+                if (encrypted) {
+                    BluetoothGattCharacteristic.PERMISSION_READ_ENCRYPTED
+                } else {
+                    BluetoothGattCharacteristic.PERMISSION_READ
+                }
         }
         if (spec.writableWithoutResponse || spec.writable) {
-            if (spec.writableWithoutResponse) properties = properties or BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE
+            if (spec.writableWithoutResponse) {
+                properties =
+                    properties or BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE
+            }
             if (spec.writable) properties = properties or BluetoothGattCharacteristic.PROPERTY_WRITE
             permissions = permissions or
-                if (encrypted) BluetoothGattCharacteristic.PERMISSION_WRITE_ENCRYPTED else BluetoothGattCharacteristic.PERMISSION_WRITE
+                if (encrypted) {
+                    BluetoothGattCharacteristic.PERMISSION_WRITE_ENCRYPTED
+                } else {
+                    BluetoothGattCharacteristic.PERMISSION_WRITE
+                }
         }
         if (spec.notifies) properties = properties or BluetoothGattCharacteristic.PROPERTY_NOTIFY
 
         val characteristic = BluetoothGattCharacteristic(uuid(spec.uuid), properties, permissions)
         val descriptorRead =
-            if (encrypted) BluetoothGattDescriptor.PERMISSION_READ_ENCRYPTED else BluetoothGattDescriptor.PERMISSION_READ
+            if (encrypted) {
+                BluetoothGattDescriptor.PERMISSION_READ_ENCRYPTED
+            } else {
+                BluetoothGattDescriptor.PERMISSION_READ
+            }
         val descriptorWrite =
-            if (encrypted) BluetoothGattDescriptor.PERMISSION_WRITE_ENCRYPTED else BluetoothGattDescriptor.PERMISSION_WRITE
+            if (encrypted) {
+                BluetoothGattDescriptor.PERMISSION_WRITE_ENCRYPTED
+            } else {
+                BluetoothGattDescriptor.PERMISSION_WRITE
+            }
         if (spec.notifies) {
-            characteristic.addDescriptor(BluetoothGattDescriptor(uuid(HogpProfile.CLIENT_CONFIG), descriptorRead or descriptorWrite))
+            characteristic.addDescriptor(
+                BluetoothGattDescriptor(
+                    uuid(HogpProfile.CLIENT_CONFIG),
+                    descriptorRead or descriptorWrite,
+                ),
+            )
         }
         spec.reportReference?.let {
             characteristic.addDescriptor(BluetoothGattDescriptor(uuid(HogpProfile.REPORT_REFERENCE), descriptorRead))
@@ -506,13 +544,19 @@ class AndroidHogpTransport(context: Context) : HidTransport {
      * identity finds it; UUID and properties are the fallback, and they also tell the input report
      * (notify) from the output report (write) apart.
      */
-    private fun <T> List<Pair<BluetoothGattCharacteristic, T>>.valueFor(characteristic: BluetoothGattCharacteristic): T? =
-        (firstOrNull { it.first === characteristic }
-            ?: firstOrNull { it.first.uuid == characteristic.uuid && it.first.properties == characteristic.properties })?.second
+    private fun <T> List<Pair<BluetoothGattCharacteristic, T>>.valueFor(
+        characteristic: BluetoothGattCharacteristic,
+    ): T? = (
+        firstOrNull { it.first === characteristic }
+            ?: firstOrNull {
+                it.first.uuid == characteristic.uuid && it.first.properties == characteristic.properties
+            }
+        )?.second
 
     private fun isInputReport(characteristic: BluetoothGattCharacteristic): Boolean {
         val input = reportCharacteristic ?: return false
-        return characteristic === input || (characteristic.uuid == input.uuid && characteristic.properties == input.properties)
+        return characteristic === input ||
+            (characteristic.uuid == input.uuid && characteristic.properties == input.properties)
     }
 
     /**
@@ -579,11 +623,35 @@ class AndroidHogpTransport(context: Context) : HidTransport {
         priorityClient = null
     }
 
-    private fun respond(gattServer: BluetoothGattServer, device: BluetoothDevice, requestId: Int, offset: Int, read: HogpRead) {
+    private fun respond(
+        gattServer: BluetoothGattServer,
+        device: BluetoothDevice,
+        requestId: Int,
+        offset: Int,
+        read: HogpRead,
+    ) {
         when (read) {
-            is HogpRead.Value -> gattServer.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, offset, read.bytes)
-            HogpRead.InvalidOffset -> gattServer.sendResponse(device, requestId, BluetoothGatt.GATT_INVALID_OFFSET, offset, null)
-            HogpRead.NotReadable -> gattServer.sendResponse(device, requestId, BluetoothGatt.GATT_READ_NOT_PERMITTED, offset, null)
+            is HogpRead.Value -> gattServer.sendResponse(
+                device,
+                requestId,
+                BluetoothGatt.GATT_SUCCESS,
+                offset,
+                read.bytes,
+            )
+            HogpRead.InvalidOffset -> gattServer.sendResponse(
+                device,
+                requestId,
+                BluetoothGatt.GATT_INVALID_OFFSET,
+                offset,
+                null,
+            )
+            HogpRead.NotReadable -> gattServer.sendResponse(
+                device,
+                requestId,
+                BluetoothGatt.GATT_READ_NOT_PERMITTED,
+                offset,
+                null,
+            )
         }
     }
 
@@ -599,8 +667,11 @@ class AndroidHogpTransport(context: Context) : HidTransport {
                 }
                 this@AndroidHogpTransport.advertisingSet = advertisingSet
                 // Stopped while the set was being created: keep the set, switched off.
-                if (!advertising) advertisingSet.enableAdvertising(false, 0, 0)
-                else if (host == null && server != null) mutableState.value = TransportState.Advertising
+                if (!advertising) {
+                    advertisingSet.enableAdvertising(false, 0, 0)
+                } else if (host == null && server != null) {
+                    mutableState.value = TransportState.Advertising
+                }
             }
         }
 
@@ -619,7 +690,11 @@ class AndroidHogpTransport(context: Context) : HidTransport {
 
         override fun onAdvertisingSetStopped(advertisingSet: AdvertisingSet) {
             synchronized(lock) {
-                if (this@AndroidHogpTransport.advertisingSet === advertisingSet) this@AndroidHogpTransport.advertisingSet = null
+                if (this@AndroidHogpTransport.advertisingSet ===
+                    advertisingSet
+                ) {
+                    this@AndroidHogpTransport.advertisingSet = null
+                }
             }
         }
     }
@@ -646,7 +721,11 @@ class AndroidHogpTransport(context: Context) : HidTransport {
                     }
                 }
                 val next = pendingServices.removeFirstOrNull()
-                if (next != null) gattServer.addService(next) else if (foreground) startAdvertisingLocked()
+                if (next != null) {
+                    gattServer.addService(next)
+                } else if (foreground) {
+                    startAdvertisingLocked()
+                }
             }
         }
 
@@ -717,7 +796,9 @@ class AndroidHogpTransport(context: Context) : HidTransport {
         ) {
             val gattServer = server ?: return
             val value = when (descriptor.uuid) {
-                uuid(HogpProfile.REPORT_REFERENCE) -> synchronized(lock) { reportReferences.valueFor(descriptor.characteristic) }
+                uuid(HogpProfile.REPORT_REFERENCE) -> synchronized(lock) {
+                    reportReferences.valueFor(descriptor.characteristic)
+                }
                 uuid(HogpProfile.CLIENT_CONFIG) -> synchronized(lock) {
                     if (subscribed && device == host) {
                         BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE

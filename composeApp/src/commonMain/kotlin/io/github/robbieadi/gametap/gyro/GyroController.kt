@@ -22,13 +22,17 @@ import kotlin.concurrent.Volatile
  */
 class GyroController(private val sink: (GyroOutput) -> Unit) {
     @Volatile private var setup = GyroSetup()
+
     @Volatile private var mode: GyroButton? = null
+
     @Volatile private var held = false
     private val mutableToggledOn = MutableStateFlow(false)
 
     /** A [GyroButton.TOGGLE] has turned gyro on. */
     val toggledOn: StateFlow<Boolean> = mutableToggledOn.asStateFlow()
+
     @Volatile private var recenterPending = true
+
     /** Set by [stop], so a sample still in flight from the sensor cannot undo the cleared output. */
     @Volatile private var stopped = true
 

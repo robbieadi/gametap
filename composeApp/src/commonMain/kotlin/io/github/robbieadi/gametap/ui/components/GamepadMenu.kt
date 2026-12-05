@@ -83,8 +83,14 @@ fun GamepadMenu(
                             selected = profile.id == layouts.active.id,
                             onClick = { onSelectProfile(profile.id) },
                             onDuplicate = { onDuplicateProfile(profile.id) },
-                            onRename = { onRenameProfile(profile.id) }.takeUnless { profile.id == DefaultLayout.PROFILE_ID },
-                            onDelete = { onDeleteProfile(profile.id) }.takeUnless { profile.id == DefaultLayout.PROFILE_ID },
+                            onRename = { onRenameProfile(profile.id) }.takeUnless {
+                                profile.id ==
+                                    DefaultLayout.PROFILE_ID
+                            },
+                            onDelete = { onDeleteProfile(profile.id) }.takeUnless {
+                                profile.id ==
+                                    DefaultLayout.PROFILE_ID
+                            },
                         )
                     }
                 }
@@ -131,7 +137,11 @@ private fun ProfileRow(
             modifier = Modifier.weight(1f),
         )
         if (builtIn) {
-            Text("Built-in", style = MaterialTheme.typography.labelSmall, color = GamepadColors.Label.copy(alpha = 0.6f))
+            Text(
+                "Built-in",
+                style = MaterialTheme.typography.labelSmall,
+                color = GamepadColors.Label.copy(alpha = 0.6f),
+            )
         }
         if (selected) {
             Text("✓", style = MaterialTheme.typography.bodyMedium, color = GamepadColors.Accent)
@@ -146,7 +156,9 @@ private fun ProfileRow(
                 }
                 DropdownMenuItem(text = { Text("Duplicate") }, onClick = close(onDuplicate))
                 onRename?.let { DropdownMenuItem(text = { Text("Rename") }, onClick = close(it)) }
-                onDelete?.let { DropdownMenuItem(text = { Text("Delete", color = GamepadColors.Error) }, onClick = close(it)) }
+                onDelete?.let {
+                    DropdownMenuItem(text = { Text("Delete", color = GamepadColors.Error) }, onClick = close(it))
+                }
             }
         }
     }

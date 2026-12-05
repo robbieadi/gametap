@@ -50,7 +50,9 @@ internal object LayoutStoreSerializer : OkioSerializer<LayoutStore> {
             throw CorruptionException("Layout file is not a JSON object", e)
         }
         val profiles = runCatchingFormat { root["profiles"]?.jsonArray }.orEmpty().mapNotNull { element ->
-            runCatchingFormat { LayoutJson.decodeFromJsonElement(LayoutProfile.serializer(), element.withoutMenuControl()) }
+            runCatchingFormat {
+                LayoutJson.decodeFromJsonElement(LayoutProfile.serializer(), element.withoutMenuControl())
+            }
         }
         return LayoutStore(
             version = runCatchingFormat { root["version"]?.jsonPrimitive?.intOrNull } ?: LayoutStore.CURRENT_VERSION,

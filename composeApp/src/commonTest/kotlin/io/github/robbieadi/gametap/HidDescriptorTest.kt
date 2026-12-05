@@ -62,7 +62,10 @@ class HidDescriptorTest {
         var i = 0
         while (i < bytes.size) {
             val prefix = bytes[i]
-            val length = when (prefix and 0x03) { 3 -> 4; else -> prefix and 0x03 }
+            val length = when (prefix and 0x03) {
+                3 -> 4
+                else -> prefix and 0x03
+            }
             when (prefix and 0xFC) {
                 0x74 -> size = bytes[i + 1]
                 0x94 -> count = bytes[i + 1]

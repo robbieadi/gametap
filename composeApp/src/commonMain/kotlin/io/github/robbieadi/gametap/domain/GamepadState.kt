@@ -12,17 +12,39 @@ import kotlinx.serialization.Serializable
  */
 @Serializable
 enum class Button(val bit: Int) {
-    @SerialName("a") A(0),
-    @SerialName("b") B(1),
-    @SerialName("x") X(3),
-    @SerialName("y") Y(4),
-    @SerialName("lb") LB(6),
-    @SerialName("rb") RB(7),
-    @SerialName("select") SELECT(10),
-    @SerialName("start") START(11),
-    @SerialName("home") HOME(12),
-    @SerialName("l3") L3(13),
-    @SerialName("r3") R3(14);
+    @SerialName("a")
+    A(0),
+
+    @SerialName("b")
+    B(1),
+
+    @SerialName("x")
+    X(3),
+
+    @SerialName("y")
+    Y(4),
+
+    @SerialName("lb")
+    LB(6),
+
+    @SerialName("rb")
+    RB(7),
+
+    @SerialName("select")
+    SELECT(10),
+
+    @SerialName("start")
+    START(11),
+
+    @SerialName("home")
+    HOME(12),
+
+    @SerialName("l3")
+    L3(13),
+
+    @SerialName("r3")
+    R3(14),
+    ;
 
     val mask: Int get() = 1 shl bit
 }

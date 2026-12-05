@@ -13,13 +13,16 @@ import kotlinx.serialization.Serializable
 @Serializable
 enum class Anchor {
     /** [Position.x] runs from the left edge to the control's center. */
-    @SerialName("left") LEFT,
+    @SerialName("left")
+    LEFT,
 
     /** [Position.x] is a signed offset from the middle of the screen, positive to the right. */
-    @SerialName("center") CENTER,
+    @SerialName("center")
+    CENTER,
 
     /** [Position.x] runs from the right edge to the control's center. */
-    @SerialName("right") RIGHT,
+    @SerialName("right")
+    RIGHT,
 }
 
 /** Where a control's center sits. [y] runs down from the top edge. */
@@ -39,16 +42,26 @@ sealed interface Shape {
 
 @Serializable
 enum class Side {
-    @SerialName("left") LEFT,
-    @SerialName("right") RIGHT,
+    @SerialName("left")
+    LEFT,
+
+    @SerialName("right")
+    RIGHT,
 }
 
 @Serializable
 enum class DpadDirection {
-    @SerialName("up") UP,
-    @SerialName("down") DOWN,
-    @SerialName("left") LEFT,
-    @SerialName("right") RIGHT,
+    @SerialName("up")
+    UP,
+
+    @SerialName("down")
+    DOWN,
+
+    @SerialName("left")
+    LEFT,
+
+    @SerialName("right")
+    RIGHT,
 }
 
 /** What a button sends while held. */
@@ -80,35 +93,42 @@ sealed interface ButtonAction {
 @Serializable
 enum class GyroButton {
     /** Gyro works while this is held, and pressing it sets the neutral angle. */
-    @SerialName("hold") HOLD,
+    @SerialName("hold")
+    HOLD,
 
     /** Turns gyro on and off. It starts off with each profile, and turning it on sets the neutral angle. */
-    @SerialName("toggle") TOGGLE,
+    @SerialName("toggle")
+    TOGGLE,
 
     /** Gyro is always on, and pressing this makes the current angle neutral. */
-    @SerialName("recenter") RECENTER,
+    @SerialName("recenter")
+    RECENTER,
 }
 
 /** Which way of moving the phone counts as horizontal tilt. */
 @Serializable
 enum class GyroHorizontal {
     /** Turning the phone like a steering wheel. */
-    @SerialName("roll") ROLL,
+    @SerialName("roll")
+    ROLL,
 
     /** Turning the phone left and right around its vertical axis. */
-    @SerialName("yaw") YAW,
+    @SerialName("yaw")
+    YAW,
 }
 
 @Serializable
 enum class GyroAxis {
     /** Positive is to the right. */
-    @SerialName("horizontal") HORIZONTAL,
+    @SerialName("horizontal")
+    HORIZONTAL,
 
     /**
      * Positive is up: the top edge tipping toward the player, so the back of the phone points
      * higher, like a camera looking up.
      */
-    @SerialName("vertical") VERTICAL,
+    @SerialName("vertical")
+    VERTICAL,
 }
 
 /** A gamepad input that gyro can drive. At most one binding per target. */
@@ -146,7 +166,13 @@ sealed interface GyroBinding {
         val invert: Boolean = false,
         override val range: Float = DEFAULT_RANGE,
     ) : GyroBinding {
-        override val target: GyroTarget get() = if (side == Side.LEFT) GyroTarget.LEFT_TRIGGER else GyroTarget.RIGHT_TRIGGER
+        override val target: GyroTarget get() = if (side ==
+            Side.LEFT
+        ) {
+            GyroTarget.LEFT_TRIGGER
+        } else {
+            GyroTarget.RIGHT_TRIGGER
+        }
     }
 
     companion object {
@@ -170,6 +196,7 @@ data class GyroSetup(
         val DEFAULT_BINDINGS: List<GyroBinding> = listOf(GyroBinding.StickBinding(Side.RIGHT))
 
         const val DEFAULT_DEADZONE: Float = 1f
+
         /** Below [GyroBinding.MIN_RANGE], so every binding has some travel. */
         const val MAX_DEADZONE: Float = 4f
     }
@@ -248,11 +275,8 @@ sealed interface GamepadControl {
     /** One-finger cross that also reads diagonals. */
     @Serializable
     @SerialName("dpad")
-    data class DpadControl(
-        override val id: String,
-        override val position: Position,
-        val radius: Float,
-    ) : GamepadControl {
+    data class DpadControl(override val id: String, override val position: Position, val radius: Float) :
+        GamepadControl {
         override val shape: Shape get() = Shape.Circle(radius)
     }
 }
@@ -306,9 +330,10 @@ data class LayoutProfile(
         get() = buttonActions.mapNotNullTo(HashSet()) { (it as? ButtonAction.Gyro)?.action }.minByOrNull { it.ordinal }
 
     /** The curve of the stick on [side], or the default where the layout has no such stick. */
-    fun stickCurve(side: Side): DeadzoneCurve =
-        controls.firstNotNullOfOrNull { (it as? GamepadControl.StickControl)?.takeIf { stick -> stick.side == side } }?.curve
-            ?: DeadzoneCurve()
+    fun stickCurve(side: Side): DeadzoneCurve = controls.firstNotNullOfOrNull {
+        (it as? GamepadControl.StickControl)?.takeIf { stick -> stick.side == side }
+    }?.curve
+        ?: DeadzoneCurve()
 }
 
 /** Everything the layout file holds. [version] lets a later format migrate older files. */

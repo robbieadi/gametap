@@ -1,7 +1,7 @@
 package io.github.robbieadi.gametap
 
-import io.github.robbieadi.gametap.layout.GyroSetup
 import io.github.robbieadi.gametap.layout.DefaultLayout
+import io.github.robbieadi.gametap.layout.GyroSetup
 import io.github.robbieadi.gametap.layout.LayoutJson
 import io.github.robbieadi.gametap.layout.LayoutStore
 import io.github.robbieadi.gametap.layout.ScreenSize

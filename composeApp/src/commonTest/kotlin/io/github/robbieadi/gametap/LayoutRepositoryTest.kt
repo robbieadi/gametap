@@ -22,7 +22,8 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 
 class LayoutRepositoryTest {
-    private val jump = ButtonControl("jump", Position(Anchor.RIGHT, 0.3f, 0.5f), Shape.Circle(0.1f), ButtonAction.Pad(Button.A), "🦘")
+    private val jump =
+        ButtonControl("jump", Position(Anchor.RIGHT, 0.3f, 0.5f), Shape.Circle(0.1f), ButtonAction.Pad(Button.A), "🦘")
     private val racing = LayoutProfile("racing", "Racing", listOf(jump))
 
     private fun store(vararg profiles: LayoutProfile, active: String = DefaultLayout.PROFILE_ID) =

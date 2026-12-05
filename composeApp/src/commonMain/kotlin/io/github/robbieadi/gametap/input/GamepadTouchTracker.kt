@@ -156,7 +156,6 @@ class GamepadTouchTracker(
         val throttles = HashMap<String, Float>()
         val sticks = HashMap<String, StickView>()
 
-
         fun pullTrigger(side: Side, value: Float) {
             when (side) {
                 Side.LEFT -> leftTrigger = max(leftTrigger, value)

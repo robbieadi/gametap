@@ -54,7 +54,12 @@ class GamepadService : Service() {
     }
 
     private fun enterForeground(notification: Notification): Boolean = try {
-        ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+        ServiceCompat.startForeground(
+            this,
+            NOTIFICATION_ID,
+            notification,
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE,
+        )
         true
     } catch (e: RuntimeException) {
         // A missing Bluetooth permission (SecurityException) or a start from the background.

@@ -11,10 +11,7 @@ package io.github.robbieadi.gametap.hogp
  *   confirmation and a refused one is retried on [onReady], as with iOS's `updateValue`.
  * @param trySend sends one report and returns false if it was not accepted.
  */
-class LatestReportQueue(
-    private val waitsForCompletion: Boolean,
-    private val trySend: (ByteArray) -> Boolean,
-) {
+class LatestReportQueue(private val waitsForCompletion: Boolean, private val trySend: (ByteArray) -> Boolean) {
     private var waiting: ByteArray? = null
     private var inFlight = false
 

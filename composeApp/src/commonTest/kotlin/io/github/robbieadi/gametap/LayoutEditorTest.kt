@@ -1,7 +1,5 @@
 package io.github.robbieadi.gametap
 
-import io.github.robbieadi.gametap.layout.blockedGyroModes
-import io.github.robbieadi.gametap.layout.GyroSetup
 import io.github.robbieadi.gametap.domain.Button
 import io.github.robbieadi.gametap.layout.Anchor
 import io.github.robbieadi.gametap.layout.ButtonAction
@@ -14,6 +12,7 @@ import io.github.robbieadi.gametap.layout.GyroAxis
 import io.github.robbieadi.gametap.layout.GyroBinding
 import io.github.robbieadi.gametap.layout.GyroButton
 import io.github.robbieadi.gametap.layout.GyroHorizontal
+import io.github.robbieadi.gametap.layout.GyroSetup
 import io.github.robbieadi.gametap.layout.GyroTarget
 import io.github.robbieadi.gametap.layout.LayoutEditor
 import io.github.robbieadi.gametap.layout.LayoutIssue
@@ -25,6 +24,7 @@ import io.github.robbieadi.gametap.layout.Shape
 import io.github.robbieadi.gametap.layout.Side
 import io.github.robbieadi.gametap.layout.VolumeKey
 import io.github.robbieadi.gametap.layout.VolumeKeys
+import io.github.robbieadi.gametap.layout.blockedGyroModes
 import io.github.robbieadi.gametap.layout.centerX
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -39,7 +39,8 @@ class LayoutEditorTest {
 
     private fun at(xPx: Float, yPx: Float) = Position(Anchor.LEFT, xPx / 500f, yPx / 500f)
 
-    private val corner = ButtonControl("corner", at(40f, 40f), Shape.Circle(0.06f), ButtonAction.Pad(Button.SELECT), "Sel") // r30
+    private val corner =
+        ButtonControl("corner", at(40f, 40f), Shape.Circle(0.06f), ButtonAction.Pad(Button.SELECT), "Sel") // r30
     private val a = ButtonControl("a", at(500f, 250f), Shape.Circle(0.1f), ButtonAction.Pad(Button.A), "A")      // r50
     private val b = ButtonControl("b", at(800f, 250f), Shape.Circle(0.1f), ButtonAction.Pad(Button.B), "B")      // r50
 
@@ -258,10 +259,18 @@ class LayoutEditorTest {
         val editor = editor(corner)
         editor.setGyroBinding(GyroTarget.RIGHT_TRIGGER, GyroBinding.TriggerBinding(Side.RIGHT, GyroAxis.HORIZONTAL))
         editor.setGyroBinding(GyroTarget.LEFT_STICK, GyroBinding.StickBinding(Side.LEFT))
-        assertEquals(listOf(GyroTarget.LEFT_STICK, GyroTarget.RIGHT_TRIGGER), editor.s.draft.gyro.bindings.map { it.target })
+        assertEquals(
+            listOf(GyroTarget.LEFT_STICK, GyroTarget.RIGHT_TRIGGER),
+            editor.s.draft.gyro.bindings.map {
+                it.target
+            },
+        )
 
         editor.setGyroBinding(GyroTarget.LEFT_STICK, GyroBinding.StickBinding(Side.LEFT, vertical = false))
-        assertEquals(GyroBinding.StickBinding(Side.LEFT, vertical = false), editor.s.draft.gyro.binding(GyroTarget.LEFT_STICK))
+        assertEquals(
+            GyroBinding.StickBinding(Side.LEFT, vertical = false),
+            editor.s.draft.gyro.binding(GyroTarget.LEFT_STICK),
+        )
 
         editor.setGyroBinding(GyroTarget.RIGHT_TRIGGER, null)
         assertEquals(listOf(GyroTarget.LEFT_STICK), editor.s.draft.gyro.bindings.map { it.target })
@@ -296,7 +305,10 @@ class LayoutEditorTest {
         val editor = editor(corner)
         editor.setVolumeKey(VolumeKey.UP, ButtonAction.Pad(Button.RB))
         editor.setVolumeKey(VolumeKey.DOWN, ButtonAction.Gyro(GyroButton.HOLD))
-        assertEquals(VolumeKeys(ButtonAction.Pad(Button.RB), ButtonAction.Gyro(GyroButton.HOLD)), editor.s.draft.volumeKeys)
+        assertEquals(
+            VolumeKeys(ButtonAction.Pad(Button.RB), ButtonAction.Gyro(GyroButton.HOLD)),
+            editor.s.draft.volumeKeys,
+        )
         editor.setVolumeKey(VolumeKey.UP, null)
         assertEquals(VolumeKeys(down = ButtonAction.Gyro(GyroButton.HOLD)), editor.s.draft.volumeKeys)
         editor.undo()
@@ -375,12 +387,15 @@ class LayoutEditorTest {
 
     @Test
     fun anotherGyroButtonTakesTheLayoutsModeAndKeepsItsSettings() {
-        val toggle = ButtonControl("t", at(800f, 400f), Shape.Circle(0.05f), ButtonAction.Gyro(GyroButton.TOGGLE), "Gyro I/O")
+        val toggle =
+            ButtonControl("t", at(800f, 400f), Shape.Circle(0.05f), ButtonAction.Gyro(GyroButton.TOGGLE), "Gyro I/O")
         val trigger = GyroBinding.TriggerBinding(Side.LEFT, GyroAxis.VERTICAL)
         var next = 0
         val editor = LayoutEditor(
             LayoutProfile("p", "Mine", listOf(corner, toggle), gyro = GyroSetup(listOf(trigger))),
-            screen, metrics, emptySet(),
+            screen,
+            metrics,
+            emptySet(),
         ) { "n${next++}" }
         editor.add(NewControl.Gyro)
         assertEquals(ButtonAction.Gyro(GyroButton.TOGGLE), (editor.control("n0") as ButtonControl).action)

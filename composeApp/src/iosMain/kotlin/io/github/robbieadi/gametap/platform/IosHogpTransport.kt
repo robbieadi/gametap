@@ -30,10 +30,10 @@ import platform.CoreBluetooth.CBAttributePermissionsWriteEncryptionRequired
 import platform.CoreBluetooth.CBAttributePermissionsWriteable
 import platform.CoreBluetooth.CBCentral
 import platform.CoreBluetooth.CBCharacteristic
-import platform.CoreBluetooth.CBCharacteristicPropertyWrite
 import platform.CoreBluetooth.CBCharacteristicPropertyNotify
 import platform.CoreBluetooth.CBCharacteristicPropertyNotifyEncryptionRequired
 import platform.CoreBluetooth.CBCharacteristicPropertyRead
+import platform.CoreBluetooth.CBCharacteristicPropertyWrite
 import platform.CoreBluetooth.CBCharacteristicPropertyWriteWithoutResponse
 import platform.CoreBluetooth.CBManagerStatePoweredOff
 import platform.CoreBluetooth.CBManagerStatePoweredOn
@@ -79,13 +79,16 @@ class IosHogpTransport : HidTransport {
 }
 
 /** Separate class because a Kotlin class cannot extend NSObject and a Kotlin interface together. */
-private class HogpPeripheral : NSObject(), CBPeripheralManagerDelegateProtocol {
+private class HogpPeripheral :
+    NSObject(),
+    CBPeripheralManagerDelegateProtocol {
     private val mutableState = MutableStateFlow<TransportState>(TransportState.Idle)
     val state: StateFlow<TransportState> = mutableState.asStateFlow()
 
     private var manager: CBPeripheralManager? = null
     private var reportCharacteristic: CBMutableCharacteristic? = null
     private var reportMap: ByteArray = ByteArray(0)
+
     // By characteristic, not UUID: the input and output reports share the Report UUID.
     private val staticValues = ArrayList<Pair<CBMutableCharacteristic, ByteArray>>()
     private val pendingServices = HashSet<String>()
@@ -172,7 +175,9 @@ private class HogpPeripheral : NSObject(), CBPeripheralManagerDelegateProtocol {
         }
         val characteristic = CBMutableCharacteristic(cbUuid(spec.uuid), properties, null, permissions)
         spec.reportReference?.let {
-            characteristic.setDescriptors(listOf(CBMutableDescriptor(cbUuid(HogpProfile.REPORT_REFERENCE), it.toNSData())))
+            characteristic.setDescriptors(
+                listOf(CBMutableDescriptor(cbUuid(HogpProfile.REPORT_REFERENCE), it.toNSData())),
+            )
         }
         spec.value?.let { staticValues += characteristic to it }
         if (spec.uuid == HogpProfile.REPORT && spec.notifies) reportCharacteristic = characteristic
@@ -255,7 +260,10 @@ private class HogpPeripheral : NSObject(), CBPeripheralManagerDelegateProtocol {
         val value = if (input != null && sameCharacteristic(target, input)) {
             latestReport
         } else {
-            (staticValues.firstOrNull { it.first === target } ?: staticValues.firstOrNull { sameCharacteristic(it.first, target) })?.second
+            (
+                staticValues.firstOrNull { it.first === target }
+                    ?: staticValues.firstOrNull { sameCharacteristic(it.first, target) }
+                )?.second
         }
         when (val read = HogpProfile.readFrom(value, request.offset.toInt())) {
             is HogpRead.Value -> {

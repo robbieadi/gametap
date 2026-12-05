@@ -81,7 +81,13 @@ class TiltTest {
     // ---------- Accelerometer only ----------
 
     /** Up in device coordinates, as an accelerometer at rest reads it, for a device-to-world rotation. */
-    private fun up(rotation: Quaternion): Vec3 = rotation.conjugate().rotate(z).let { Vec3(it.x * 9.81f, it.y * 9.81f, it.z * 9.81f) }
+    private fun up(rotation: Quaternion): Vec3 = rotation.conjugate().rotate(z).let {
+        Vec3(
+            it.x * 9.81f,
+            it.y * 9.81f,
+            it.z * 9.81f,
+        )
+    }
 
     /** Held in landscape (ROTATION_90, top edge on device -x) and tipped back 40 degrees from upright. */
     private val heldLandscape = Quaternion.about(y, 50f)
@@ -118,11 +124,16 @@ class TiltTest {
 
     // ---------- Output ----------
 
-    private fun setup(vararg bindings: io.github.robbieadi.gametap.layout.GyroBinding, deadzone: Float = 0f, horizontal: GyroHorizontal = GyroHorizontal.ROLL) =
-        GyroSetup(bindings.toList(), horizontal, deadzone)
+    private fun setup(
+        vararg bindings: io.github.robbieadi.gametap.layout.GyroBinding,
+        deadzone: Float = 0f,
+        horizontal: GyroHorizontal = GyroHorizontal.ROLL,
+    ) = GyroSetup(bindings.toList(), horizontal, deadzone)
 
-    private fun assertStick(expected: Stick, actual: Stick) =
-        assertTrue(abs(expected.x - actual.x) < 0.001f && abs(expected.y - actual.y) < 0.001f, "expected $expected, was $actual")
+    private fun assertStick(expected: Stick, actual: Stick) = assertTrue(
+        abs(expected.x - actual.x) < 0.001f && abs(expected.y - actual.y) < 0.001f,
+        "expected $expected, was $actual",
+    )
 
     @Test
     fun stickTakesBothAxesWithUpNegative() {
@@ -134,9 +145,20 @@ class TiltTest {
     @Test
     fun stickTakesOnlyTheChosenAxis() {
         val tilt = Tilt(roll = 15f, pitch = 15f)
-        assertStick(Stick(0.5f, 0f), setup(StickBinding(Side.LEFT, vertical = false, range = 30f)).output(tilt).leftStick)
-        assertStick(Stick(0f, -0.5f), setup(StickBinding(Side.LEFT, horizontal = false, range = 30f)).output(tilt).leftStick)
-        assertStick(Stick(0f, 0.5f), setup(StickBinding(Side.LEFT, horizontal = false, range = 30f, invertVertical = true)).output(tilt).leftStick)
+        assertStick(
+            Stick(0.5f, 0f),
+            setup(StickBinding(Side.LEFT, vertical = false, range = 30f)).output(tilt).leftStick,
+        )
+        assertStick(
+            Stick(0f, -0.5f),
+            setup(StickBinding(Side.LEFT, horizontal = false, range = 30f)).output(tilt).leftStick,
+        )
+        assertStick(
+            Stick(0f, 0.5f),
+            setup(
+                StickBinding(Side.LEFT, horizontal = false, range = 30f, invertVertical = true),
+            ).output(tilt).leftStick,
+        )
     }
 
     @Test
@@ -149,7 +171,10 @@ class TiltTest {
 
     @Test
     fun outputStopsAtFullDeflection() {
-        assertStick(Stick(1f, 1f), setup(StickBinding(Side.LEFT, range = 30f)).output(Tilt(roll = 80f, pitch = -80f)).leftStick)
+        assertStick(
+            Stick(1f, 1f),
+            setup(StickBinding(Side.LEFT, range = 30f)).output(Tilt(roll = 80f, pitch = -80f)).leftStick,
+        )
     }
 
     @Test

@@ -75,7 +75,9 @@ class IosMotionSensor : MotionSensor {
     }
 
     private fun updateQuarterTurns() {
-        val scene = UIApplication.sharedApplication.connectedScenes.firstOrNull { it is UIWindowScene } as? UIWindowScene
+        val scene = UIApplication.sharedApplication.connectedScenes.firstOrNull {
+            it is UIWindowScene
+        } as? UIWindowScene
         quarterTurns.value =
             when (scene?.interfaceOrientation) {
                 // Tilt counts the graphics' counterclockwise quarter turns from portrait, the opposite

@@ -5,12 +5,13 @@ package io.github.robbieadi.gametap
 import app.cash.turbine.test
 import io.github.robbieadi.gametap.domain.Button
 import io.github.robbieadi.gametap.domain.DeadzoneCurve
-import io.github.robbieadi.gametap.layout.Side
 import io.github.robbieadi.gametap.domain.GamepadState
 import io.github.robbieadi.gametap.domain.Stick
 import io.github.robbieadi.gametap.gyro.GyroOutput
+import io.github.robbieadi.gametap.hid.HidReportEncoder
 import io.github.robbieadi.gametap.input.InputStateHolder
 import io.github.robbieadi.gametap.input.ReportSender
+import io.github.robbieadi.gametap.layout.Side
 import io.github.robbieadi.gametap.platform.HidTransport
 import io.github.robbieadi.gametap.platform.TransportState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -27,7 +28,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
-import io.github.robbieadi.gametap.hid.HidReportEncoder
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
@@ -57,8 +57,10 @@ private class FakeTransport(
     var accept = true
     var attempts = 0
     var clock: FakeClock? = null
+
     /** How long each send blocks, in clock time. */
     var callMs = 0L
+
     /** Clock time at the start of each send. */
     val startedAt = mutableListOf<Long>()
 

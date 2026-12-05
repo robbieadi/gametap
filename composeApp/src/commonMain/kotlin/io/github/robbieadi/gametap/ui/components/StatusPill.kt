@@ -56,7 +56,16 @@ fun StatusPill(state: TransportState, modifier: Modifier = Modifier, onClick: ((
                     Modifier
                 },
             )
-            .padding(horizontal = if (onClick != null) 18.dp else 12.dp, vertical = if (onClick != null) 10.dp else 5.dp),
+            .padding(
+                horizontal = if (onClick !=
+                    null
+                ) {
+                    18.dp
+                } else {
+                    12.dp
+                },
+                vertical = if (onClick != null) 10.dp else 5.dp,
+            ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {

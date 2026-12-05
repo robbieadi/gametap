@@ -14,8 +14,9 @@ import kotlin.test.assertEquals
 class VolumeKeyPressesTest {
     private val events = mutableListOf<Pair<VolumeKey, Boolean>>()
 
-    private fun TestScope.presses() =
-        VolumeKeyPresses(backgroundScope, { key, pressed -> events += key to pressed }, minPressMs = 40, timeSource = testScheduler.timeSource)
+    private fun TestScope.presses() = VolumeKeyPresses(backgroundScope, { key, pressed ->
+        events += key to pressed
+    }, minPressMs = 40, timeSource = testScheduler.timeSource)
 
     @Test
     fun instantTapIsHeldForTheMinimum() = runTest {

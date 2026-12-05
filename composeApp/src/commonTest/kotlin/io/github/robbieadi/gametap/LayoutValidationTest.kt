@@ -31,8 +31,7 @@ import kotlin.test.assertTrue
 class LayoutValidationTest {
     private val screen = ScreenSize(width = 2000f, height = 1000f)
 
-    private fun profile(vararg controls: GamepadControl) =
-        LayoutProfile("p", "Test", controls.toList())
+    private fun profile(vararg controls: GamepadControl) = LayoutProfile("p", "Test", controls.toList())
 
     private fun button(id: String, x: Float, y: Float, shape: Shape, anchor: Anchor = Anchor.LEFT) =
         ButtonControl(id, Position(anchor, x, y), shape, ButtonAction.Pad(Button.A), "A")
@@ -142,7 +141,13 @@ class LayoutValidationTest {
         """.trimIndent()
         val control = LayoutJson.decodeFromString(GamepadControl.serializer(), json)
         assertEquals(
-            ButtonControl("a", Position(Anchor.RIGHT, 0.3f, 0.6f), Shape.Circle(0.08f), ButtonAction.Pad(Button.A), "🅰️ Jump"),
+            ButtonControl(
+                "a",
+                Position(Anchor.RIGHT, 0.3f, 0.6f),
+                Shape.Circle(0.08f),
+                ButtonAction.Pad(Button.A),
+                "🅰️ Jump",
+            ),
             control,
         )
         assertTrue("\"type\":\"button\"" in LayoutJson.encodeToString(GamepadControl.serializer(), control))
@@ -151,7 +156,8 @@ class LayoutValidationTest {
     @Test
     fun screenIssuesKeepOnlyWhatTheScreenCauses() {
         val profile = LayoutProfile(
-            "p", " ",
+            "p",
+            " ",
             listOf(
                 button("a", 0.5f, 0.5f, Shape.Circle(0.1f)),
                 button("b", 0.69f, 0.5f, Shape.Circle(0.1f)),
@@ -170,12 +176,14 @@ class LayoutValidationTest {
     }
 
     /** With a gyro button, since the settings of a layout without one are not checked. */
-    private fun gyro(vararg bindings: GyroBinding, deadzone: Float = 1f) =
-        profile(gyroButton("g", GyroButton.HOLD, 0.5f)).copy(gyro = GyroSetup(bindings.toList(), deadzone = deadzone)).validate(screen)
+    private fun gyro(vararg bindings: GyroBinding, deadzone: Float = 1f) = profile(
+        gyroButton("g", GyroButton.HOLD, 0.5f),
+    ).copy(gyro = GyroSetup(bindings.toList(), deadzone = deadzone)).validate(screen)
 
     @Test
     fun gyroSettingsWithoutAGyroButtonAreNotChecked() {
-        val unused = GyroSetup(listOf(GyroBinding.StickBinding(Side.LEFT, horizontal = false, vertical = false)), deadzone = 10f)
+        val unused =
+            GyroSetup(listOf(GyroBinding.StickBinding(Side.LEFT, horizontal = false, vertical = false)), deadzone = 10f)
         assertEquals(emptyList(), profile().copy(gyro = unused).validate(screen))
     }
 
@@ -196,7 +204,10 @@ class LayoutValidationTest {
     fun twoGyroBindingsOnOneTargetAreReported() {
         assertEquals(
             listOf(LayoutIssue.DuplicateGyroTarget(GyroTarget.RIGHT_TRIGGER)),
-            gyro(GyroBinding.TriggerBinding(Side.RIGHT, GyroAxis.HORIZONTAL), GyroBinding.TriggerBinding(Side.RIGHT, GyroAxis.VERTICAL)),
+            gyro(
+                GyroBinding.TriggerBinding(Side.RIGHT, GyroAxis.HORIZONTAL),
+                GyroBinding.TriggerBinding(Side.RIGHT, GyroAxis.VERTICAL),
+            ),
         )
     }
 
@@ -229,7 +240,10 @@ class LayoutValidationTest {
 
     @Test
     fun alwaysOnCannotBeMixedWithToggle() {
-        val issues = profile(gyroButton("t", GyroButton.TOGGLE, 0.2f), gyroButton("r", GyroButton.RECENTER, 0.8f)).validate(screen)
+        val issues = profile(
+            gyroButton("t", GyroButton.TOGGLE, 0.2f),
+            gyroButton("r", GyroButton.RECENTER, 0.8f),
+        ).validate(screen)
         assertEquals(listOf(LayoutIssue.ConflictingGyroButtons(listOf("t", "r"))), issues)
     }
 
@@ -237,7 +251,10 @@ class LayoutValidationTest {
     fun twoOfTheSameGyroSwitchAreValid() {
         assertEquals(
             emptyList(),
-            profile(gyroButton("t1", GyroButton.TOGGLE, 0.2f), gyroButton("t2", GyroButton.TOGGLE, 0.5f)).validate(screen),
+            profile(
+                gyroButton("t1", GyroButton.TOGGLE, 0.2f),
+                gyroButton("t2", GyroButton.TOGGLE, 0.5f),
+            ).validate(screen),
         )
     }
 
@@ -253,7 +270,12 @@ class LayoutValidationTest {
     @Test
     fun gyroSwitchesOnBothVolumeKeysConflict() {
         val issues = profile()
-            .copy(volumeKeys = VolumeKeys(up = ButtonAction.Gyro(GyroButton.TOGGLE), down = ButtonAction.Gyro(GyroButton.HOLD)))
+            .copy(
+                volumeKeys = VolumeKeys(
+                    up = ButtonAction.Gyro(GyroButton.TOGGLE),
+                    down = ButtonAction.Gyro(GyroButton.HOLD),
+                ),
+            )
             .validate(screen)
         assertEquals(listOf(LayoutIssue.ConflictingGyroButtons(emptyList(), VolumeKey.entries)), issues)
         assertEquals(emptySet(), issues.controlIds())

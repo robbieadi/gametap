@@ -315,7 +315,9 @@ class GamepadTouchTrackerTest {
     fun volumeKeyCanHoldGyro() {
         var gyroButtons: Set<GyroButton> = emptySet()
         val layout = layoutOf().copy(volumeKeys = VolumeKeys(down = ButtonAction.Gyro(GyroButton.HOLD)))
-        val tracker = GamepadTouchTracker(layout, input, onGyroButtons = { gyroButtons = it }).apply { resize(1000f, 500f) }
+        val tracker = GamepadTouchTracker(layout, input, onGyroButtons = {
+            gyroButtons = it
+        }).apply { resize(1000f, 500f) }
         tracker.key(VolumeKey.DOWN, pressed = true)
         assertEquals(setOf(GyroButton.HOLD), gyroButtons)
         tracker.key(VolumeKey.DOWN, pressed = false)

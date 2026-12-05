@@ -78,7 +78,10 @@ class HogpProfileTest {
     fun fixedValues() {
         assertContentEquals(byteArrayOf(0x11, 0x01, 0x00, 0x02), characteristic(HogpProfile.HID_INFORMATION).value)
         // USB source, Microsoft 045E, Xbox Wireless Controller 0B13, version 0x0509: the IDs xinputhid binds to.
-        assertContentEquals(byteArrayOf(0x02, 0x5E, 0x04, 0x13, 0x0B, 0x09, 0x05), characteristic(HogpProfile.PNP_ID).value)
+        assertContentEquals(
+            byteArrayOf(0x02, 0x5E, 0x04, 0x13, 0x0B, 0x09, 0x05),
+            characteristic(HogpProfile.PNP_ID).value,
+        )
         assertContentEquals("Gametap".encodeToByteArray(), characteristic(HogpProfile.MANUFACTURER_NAME).value)
         assertContentEquals(byteArrayOf(100), characteristic(HogpProfile.BATTERY_LEVEL).value)
         assertContentEquals(byteArrayOf(0x01), characteristic(HogpProfile.PROTOCOL_MODE).value)
