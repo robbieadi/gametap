@@ -1,0 +1,53 @@
+# Runs the unit tests and builds the debug APK on every push and pull request.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      # gradle-daemon-jvm.properties asks for JDK 25
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: "platforms;android-37"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Unit tests
+        run: ./gradlew :composeApp:testAndroidHostTest
+
+      - name: Build debug APK
+        run: ./gradlew :androidApp:assembleDebug
+
+      - name: Type-check iOS sources
+        run: ./gradlew :composeApp:compileKotlinIosArm64
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-reports
+          path: composeApp/build/reports/tests/
+          retention-days: 14
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Gametap-debug-apk
+          path: androidApp/build/outputs/apk/debug/*.apk
+          retention-days: 30
