@@ -93,7 +93,8 @@ Kotlin/Native, Gradle 9 with AGP 9, and GitHub Actions.
 
 **205 unit tests** cover the shared code: the HID descriptor and byte-level report encoding, the
 multi-touch tracker, deadzone and response curves, gyro tilt math, report pacing, layout
-serialization and validation, and the connection logic. CI runs them on every push.
+serialization and validation, and the connection logic. CI runs them, ktlint and Android Lint
+on every push and pull request.
 
 The app has also been tested by hand on real hardware: a Redmi Pad SE, a Galaxy A54 and an
 iPhone 13 mini, against Windows 11, Linux (BlueZ) and macOS hosts, through XInput, DirectInput,
@@ -106,6 +107,7 @@ Requires JDK 17+ and the Android SDK with platform 37.
 
 ```sh
 ./gradlew :composeApp:testAndroidHostTest   # unit tests
+./gradlew ktlintCheck :androidApp:lintDebug # ktlint and Android Lint (ktlintFormat fixes style)
 ./gradlew :androidApp:assembleDebug         # APK in androidApp/build/outputs/apk/debug/
 ./gradlew :composeApp:compileKotlinIosArm64 # type-checks iosMain, also on Linux
 ```
@@ -121,9 +123,8 @@ Set your signing team in Xcode, then run on a real device. The simulator has no 
 
 ### iOS without a Mac
 
-The **iOS build** GitHub Actions workflow builds an unsigned `Gametap.ipa` on a macOS runner,
-on every push to `main` that touches the app and on demand from the Actions tab (**Run
-workflow**). Download the `Gametap-ipa` artifact from the run, unzip it, then sign and install
+The **iOS build** GitHub Actions workflow builds an unsigned `Gametap.ipa` on a macOS runner.
+Run it by hand from the Actions tab (**iOS build** → **Run workflow**). Download the `Gametap-ipa` artifact from the run, unzip it, then sign and install
 the `.ipa` from Windows with [Sideloadly](https://sideloadly.io) or AltStore and your Apple ID,
 with the iPhone connected by USB. On iOS 16 and later, also turn on **Settings → Privacy &
 Security → Developer Mode**.

@@ -2,17 +2,10 @@
 # sign and install it from Windows with Sideloadly or AltStore, see "iOS without a Mac" in README.
 name: iOS build
 
+# Run by hand from the Actions tab: a macOS runner is slow and costly, and most changes
+# do not need a new .ipa.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "composeApp/**"
-      - "iosApp/**"
-      - "gradle/**"
-      - "*.gradle.kts"
-      - "gradle.properties"
-      - ".github/workflows/ios.yml"
 
 concurrency:
   group: ios-${{ github.ref }}

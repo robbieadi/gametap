@@ -1,0 +1,3 @@
+# Formatting-only commits, skipped by git blame on GitHub
+# Add ktlint and format the code with it
+d400cc2bc17a7aac944d19799f9076fd09929fb2

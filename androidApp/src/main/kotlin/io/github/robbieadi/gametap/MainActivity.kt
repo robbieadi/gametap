@@ -1,5 +1,6 @@
 package io.github.robbieadi.gametap
 
+import android.annotation.SuppressLint
 import android.graphics.Color
 import android.os.Bundle
 import android.view.KeyEvent
@@ -29,6 +30,9 @@ class MainActivity : ComponentActivity() {
     }
 
     // Before the window's own handling, which would change the volume.
+    // Overriding Activity.dispatchKeyEvent is public API; lint flags it only because
+    // androidx.core's ComponentActivity marks its own override as library-internal.
+    @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean =
         volumeKeys.dispatch(event) || super.dispatchKeyEvent(event)
 }
