@@ -51,8 +51,8 @@ Bluetooth stacks that were never meant to act as a gamepad. Some of the problems
   reads, and unit tests pin both.
   → [Report format](docs/protocol.md)
 - **A HID device on iOS, which has no API for one.** iOS has no public HID peripheral role, so
-  `IosHogpTransport` builds the HID GATT service by hand with CoreBluetooth. A Linux host
-  recognizes the result as a gamepad. iOS keeps its own Device Information service, which has no
+  `IosHogpTransport` builds the HID GATT service by hand with CoreBluetooth. Windows and Linux
+  hosts recognize the result as a gamepad, and every control works. iOS keeps its own Device Information service, which has no
   PnP ID, so hosts never see an iPhone as an Xbox controller. The iPhone's reports repeat both
   triggers on standard axes, which Windows' generic gamepad driver keeps.
 - **Paced reports.** Reports are capped at one per 8 ms, with a 16 ms keep-alive repeat while
@@ -105,8 +105,10 @@ serialization and validation, and the connection logic. CI runs them, ktlint and
 on every push and pull request.
 
 The app has also been tested by hand on real hardware: a Redmi Pad SE, a Galaxy A54 and an
-iPhone 13 mini, against Windows 11 and Linux (BlueZ) hosts through XInput, DirectInput, Steam
-and `evtest`, and pairing with macOS. Latency was measured end to end with injected touches and evdev timestamps.
+iPhone 13 mini. Both platforms were checked control by control against Windows 11 and Linux
+(BlueZ) hosts, through XInput, DirectInput, Steam and `evtest`, and gyro tilting was tried on
+both. An iPhone also pairs with macOS; input there is untested. On Android, latency was measured
+end to end with injected touches and evdev timestamps.
 → [Device test status](docs/status.md)
 
 ## Build

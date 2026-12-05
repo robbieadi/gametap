@@ -48,12 +48,12 @@ far:
 - `CBMutableDescriptor` is documented to accept only two descriptor types. The Report Reference
   descriptor (`0x2908`) is neither, but creating it did not throw and the service was published.
 - CoreBluetooth advertises only a name and service UUIDs, so gamepad appearance (`0x03C4`) cannot
-  be advertised. Linux, macOS and Windows paired anyway, and Windows created the gamepad device;
-  its controls were not checked on Windows. All of this was before the Xbox identity, which adds
-  a second Report characteristic (the output report); iOS has not run it yet.
+  be advertised. Linux, macOS and Windows paired anyway. With the second Report characteristic
+  (the output report) and the trigger axes, every control was checked one at a time on Windows
+  and Linux.
 - iOS publishes its own Device Information service, without a PnP ID, so hosts never see the
   Xbox identity, see [Xbox identity](hosts.md#xbox-identity).
 - iOS does not reveal the host name, so the status shows a short identifier instead.
 
-Still to check on an iPhone: every control one at a time, and latency. If iOS refuses the
-service, the status pill shows the error.
+Still to check on an iPhone: latency, and input on a macOS host. If iOS refuses the service,
+the status pill shows the error.

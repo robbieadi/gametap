@@ -36,7 +36,8 @@ Bluetooth mode reports `045E:02E0` (Xbox One S).
   which has no PnP ID; an app cannot replace it. Hosts therefore use their generic gamepad driver
   for an iPhone: no XInput on Windows. Windows' generic driver drops the Xbox triggers' Brake and
   Accelerator usages, so the iPhone's report also repeats both triggers as Slider and Dial after
-  the Xbox fields, see [Report format](protocol.md#iphone-report). Not yet tried on a host.
+  the Xbox fields, see [Report format](protocol.md#iphone-report). Every control, both triggers
+  included, was checked on an iPhone with Windows and Linux hosts.
 - **Checked on Windows and Linux with Android; not yet on macOS.** Linux does not always use the
   Xbox IDs: on the first connection after pairing it has none, and later it may use the phone's
   own, see [Linux hosts](#linux-hosts).
