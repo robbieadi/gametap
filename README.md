@@ -6,9 +6,11 @@
 ![Platforms](https://img.shields.io/badge/platforms-Android%20%7C%20iOS-3DDC84)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
-**Gametap turns an Android or iOS phone into a Bluetooth gamepad.** Windows, Linux and macOS see
-it as an Xbox Wireless Controller over Bluetooth Low Energy (HID over GATT), so the host needs
-no driver and no companion app, and games and Steam pick it up like a real controller.
+**Gametap turns an Android or iOS phone into a Bluetooth gamepad.** It is a standard Bluetooth
+Low Energy gamepad (HID over GATT), so the host needs no driver and no companion app. An Android
+phone presents itself as an Xbox Wireless Controller, so Windows gives it XInput and games and
+Steam pick it up like a real controller. An iPhone cannot take that identity and is a generic
+gamepad instead, see [Xbox identity](docs/hosts.md#xbox-identity).
 
 Built with **Kotlin Multiplatform** and **Compose Multiplatform**. The HID descriptor, report
 encoding, input handling and UI are shared between Android and iOS. Platform code only moves
@@ -19,7 +21,7 @@ bytes over the radio.
 ## Features
 
 - **Plug and play on Windows, Linux and macOS.** The phone pairs as a standard Bluetooth
-  gamepad, and Windows gives it the native XInput driver.
+  gamepad, and an Android phone gets Windows' native XInput driver.
 - **Customizable layouts.** A layout editor for moving, resizing and adding controls, with
   per-stick deadzone, response curve and floating sticks.
 - **Multi-touch.** Up to five fingers at once, each holding its own control.
@@ -42,12 +44,14 @@ Bluetooth stacks that were never meant to act as a gamepad. Some of the problems
   no way to request a short connection interval. Gametap opens a second GATT *client* back to
   the host on the same link and requests high priority from that side (11.25 to 15 ms).
 - **Getting XInput without a driver.** Windows binds XInput only to a fixed list of Microsoft
-  device IDs. Gametap reproduces the Xbox Wireless Controller's HID report descriptor and report
+  device IDs. On Android, Gametap reproduces the Xbox Wireless Controller's HID report descriptor and report
   layout byte for byte, and unit tests pin both against SDL's parser offsets.
   → [Report format](docs/protocol.md)
 - **A HID device on iOS, which has no API for one.** iOS has no public HID peripheral role, so
   `IosHogpTransport` builds the HID GATT service by hand with CoreBluetooth. A Linux host
-  recognizes the result as a gamepad.
+  recognizes the result as a gamepad. iOS keeps its own Device Information service, which has no
+  PnP ID, so hosts never see an iPhone as an Xbox controller. The iPhone's reports repeat both
+  triggers on standard axes, which Windows' generic gamepad driver keeps.
 - **Paced reports.** Reports are capped at one per 8 ms, with a 16 ms keep-alive repeat while
   the gamepad is on screen and 500 ms in the background. A newer report replaces one still
   waiting to go out.

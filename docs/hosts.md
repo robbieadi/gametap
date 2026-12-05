@@ -31,9 +31,15 @@ Bluetooth mode reports `045E:02E0` (Xbox One S).
 - **The IDs are Microsoft's.** USB-IF rules reserve a vendor ID to the company it is assigned to,
   and app stores may treat presenting as another company's hardware as misrepresentation. Avoid
   Xbox names and logos in the app and its store listing.
-- **Checked on Windows and Linux with Android; not yet on macOS or with an iPhone.** Linux does
-  not always use the Xbox IDs: on the first connection after pairing it has none, and later it
-  may use the phone's own, see [Linux hosts](#linux-hosts).
+- **Android only. An iPhone cannot take the Xbox identity.** The IDs travel in the PnP ID of the
+  Device Information service, and on iOS hosts read the system's own Device Information service,
+  which has no PnP ID; an app cannot replace it. Hosts therefore use their generic gamepad driver
+  for an iPhone: no XInput on Windows. Windows' generic driver drops the Xbox triggers' Brake and
+  Accelerator usages, so the iPhone's report also repeats both triggers as Slider and Dial after
+  the Xbox fields, see [Report format](protocol.md#iphone-report). Not yet tried on a host.
+- **Checked on Windows and Linux with Android; not yet on macOS.** Linux does not always use the
+  Xbox IDs: on the first connection after pairing it has none, and later it may use the phone's
+  own, see [Linux hosts](#linux-hosts).
 
 ### Linux hosts
 
